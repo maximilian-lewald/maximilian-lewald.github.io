@@ -11,6 +11,14 @@ const nf1 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1, minimumFr
 const FONT = '-apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif';
 const TILE = '#17171a', INK = '#f5f5f7';
 const nfS = (x) => (x >= 100 ? nf0.format(x) : x >= 10 ? nf0.format(Math.round(x)) : nf1.format(x));
+// Fenstergröße, mit der gerechnet wird. Auf Telefonen klappt beim Scrollen die Adressleiste ein und aus und ändert dabei
+// nur die Höhe; würde jedes Mal neu gemessen, spränge der Inhalt mitten im Scrollen. Dort gilt die Größe vom Laden deshalb
+// weiter, bis sich die Breite ändert (Drehen) oder die Höhe deutlich.
+const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+let viewW = innerWidth, viewH = innerHeight;
+function syncView() {
+  if (!touch || innerWidth !== viewW || Math.abs(innerHeight - viewH) > 0.3 * viewH) { viewW = innerWidth; viewH = innerHeight; }
+}
 
 /* =========================================================
    Das Bild: mein Foto in fünf Stapelstufen, beim Scrollen weich überblendet
@@ -33,13 +41,14 @@ function hm(min) { const h = Math.floor(min / 60), m = min % 60; return h ? `${h
 // lead: Fortschritt des Kachelwechsels zum nächsten Schritt (0 bis 1); pinned: die Kacheln bleiben unter dem Bild stehen
 const EXK = 11;                // wie stark sich die Belichtung beschleunigt
 let expP0 = 0.04;               // Fortschritt des ersten Schritts, ab dem die Belichtung beginnt (siehe measure)
+const EXP1 = 0.62;              // Fortschritt, bei dem die Belichtung fertig ist; erst danach erscheint die Kachel zum ersten Bild
 function stateFor(id, p, lead, pinned) {
   const S = { a: 0, b: 0, f: 0, t: 1, ghost: 0, gf: 0, hist: false, full: 0, tag: '1 Bild · 1 min' };
   switch (id) {
     case 'single':
       // Fortschritt der Belichtung: allein vom Scrollen gesteuert. Sie beginnt, sobald der Sensor ausgeblendet ist.
       // Das Licht trifft erst spärlich ein und dann immer schneller: exponentiell wachsender Anteil.
-      const e = hitState ? clamp((p - expP0) / (0.74 - expP0), 0, 1) : 0;
+      const e = hitState ? clamp((p - expP0) / (EXP1 - expP0), 0, 1) : 0;
       S.t = e >= 1 ? 1 : (Math.exp(EXK * e) - 1) / (Math.exp(EXK) - 1);
       if (e < 1) S.tag = `Belichtung 0:${String(Math.floor(e * 60)).padStart(2, '0')} / 1:00`;
       break;
@@ -85,6 +94,7 @@ function drawViewer(S) {
   const g = cx2, w = cv.width, h = cv.height;
   g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
   g.imageSmoothingEnabled = false;                    // harte Kanten: jeder Bildpunkt ist ein Sensorpixel
+  if (S.t > 0 && S.t < 1 && S.a === 0) needExposure();      // vorher ist das Bild ohnehin schwarz
   if (S.t < 1 && S.a === 0 && expSrc) drawExposure(g, w, h, S.t);
   else { g.globalAlpha = S.t; g.drawImage(frames[S.a], 0, 0, w, h); }
   if (S.gf > 0) {
@@ -129,6 +139,8 @@ function prepExposure() {
     for (let k = 0, o = 0; k < N; k++, o += 4) expFirst[k] = 1 - Math.pow(Math.random(), 1 / Math.max(1, Math.round(Math.max(d[o], d[o + 1], d[o + 2]) / EXQ)));
   } catch (e) { expSrc = null; }
 }
+let expTried = false;
+function needExposure() { if (!expTried) { expTried = true; prepExposure(); } }
 function drawExposure(g, w, h, F) {
   const BLACK = new Uint32Array(new Uint8Array([0, 0, 0, 255]).buffer)[0];
   for (let k = 0, N = IMG_W * IMG_H; k < N; k++) expOut[k] = expFirst[k] < F ? expSrc[k] : BLACK;
@@ -160,9 +172,10 @@ function updateLightbox(z, lo) {
     return;
   }
   const side = vw < 720 ? 8 : 40, capH = 0;        // der Urhebervermerk steht im Bild, darunter braucht es keinen Platz mehr
-  const W = Math.max(120, Math.min(vw - 2 * side, (vh - 48 - capH) * 4 / 3, 1280)), H = W * 0.75;
+  const wh = innerHeight;                          // sichtbare Höhe, auf dem Telefon je nach Adressleiste
+  const W = Math.max(120, Math.min(vw - 2 * side, (wh - 48 - capH) * 4 / 3, 1280)), H = W * 0.75;
   const r = viewerEl.getBoundingClientRect();
-  const k = lerp(r.width / W, 1, z), x = lerp(r.left, (vw - W) / 2, z), y = lerp(r.top, Math.max(12, (vh - H - capH) / 2), z);
+  const k = lerp(r.width / W, 1, z), x = lerp(r.left, (vw - W) / 2, z), y = lerp(r.top, Math.max(12, (wh - H - capH) / 2), z);
   lbFig.style.width = W + 'px';
   lbFig.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${k.toFixed(5)})`;
   lbImg.style.borderRadius = lbLo.style.borderRadius = (parseFloat(getComputedStyle(viewerEl).borderTopLeftRadius) / k).toFixed(1) + 'px';
@@ -171,15 +184,15 @@ function updateLightbox(z, lo) {
   lbCap.style.opacity = smooth(0.6, 1, z).toFixed(3);
   if (!lbOn) { lb.classList.add('on'); viewerEl.style.visibility = 'hidden'; lbOn = true; }
 }
-let activeStep = 'single', lastClean = false, lastHist = false, lastTileOp = '';
-const lastStepTile = steps[steps.length - 1].firstElementChild;
+let activeStep = 'single', lastClean = false, lastHist = false, lastTileOp = '', lastFirstOp = null;
+const firstStepTile = steps[0].firstElementChild, lastStepTile = steps[steps.length - 1].firstElementChild;
 let pinTop = 0, stepInfo = [];
-function updateViewer() {
-  if (!ready) return;
+function updateViewer(s) {
   // Ein Schritt beginnt, wenn seine Kachel unter dem Bild einrastet, und ist fertig, wenn sie weiterläuft.
   let id = 'single', p = 0, lead = 0, pinned = false;
   stepInfo.forEach((st, i) => {
-    const r = st.el.getBoundingClientRect(), trig = st.pin ? pinTop - st.pad : vh * 0.72;
+    // Lage des Schritts im Fenster, aus der in measure() gemerkten Lage im Dokument
+    const r = { top: st.top - s, bottom: st.top - s + st.height, height: st.height }, trig = st.pin ? pinTop - st.pad : vh * 0.72;
     if (r.top >= trig) return;
     id = st.id; pinned = st.pin;
     p = clamp((trig - r.top) / Math.max(1, st.pin ? r.height - st.pad - st.h : r.height), 0, 1);
@@ -189,6 +202,15 @@ function updateViewer() {
     const D = st.pin ? st.h + (nx ? nx.pad : 0) : Math.max(60, 0.1 * r.height);
     lead = nx && nx.pin ? clamp((pinTop - nx.pad + D - r.bottom) / D, 0, 1) : 0;
   });
+  // Die Kachel zum ersten Bild steht von Anfang an unter dem Bild, bleibt aber unsichtbar, bis die Belichtung durchgescrollt ist.
+  // Dann steigt sie beim Weiterscrollen ein Stück auf und blendet ein. Passt sie nicht unter das Bild, läuft sie wie bisher mit.
+  const firstOp = !stepInfo.length || !stepInfo[0].pin ? '' : id !== 'single' ? '1' : smooth(EXP1, EXP1 + 0.06, p).toFixed(3);
+  if (firstOp !== lastFirstOp) {
+    firstStepTile.style.opacity = firstOp;
+    firstStepTile.style.transform = firstOp && firstOp < 1 ? `translateY(${((1 - firstOp) * 24).toFixed(1)}px)` : '';
+    lastFirstOp = firstOp;
+  }
+  if (!ready) return;
   activeStep = id;
   const S = stateFor(id, p, lead, pinned);
   const key = `${S.a}|${S.b}|${S.f.toFixed(3)}|${S.t.toFixed(5)}|${S.ghost.toFixed(3)}|${S.gf.toFixed(3)}|${S.full.toFixed(3)}`;
@@ -329,7 +351,16 @@ function rotLoop(now) {
   $('#rot-t').textContent = `Belichtung ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} / 1:00`;
   requestAnimationFrame(rotLoop);
 }
+// Die Vorbereitung rechnet eine Weile. Sie läuft, solange nicht gescrollt wird (siehe idleWork),
+// spätestens aber, wenn die Demo ins Bild kommt.
+let rotTried = false, rotNear = false;
+function needRot() {
+  if (rotTried || !ready) return;
+  rotTried = true;
+  prepRot(fullImg); drawRot(60);
+}
 function setTracker(on) {
+  needRot();
   tracker = on;
   $('#rot-on').setAttribute('aria-pressed', on); $('#rot-off').setAttribute('aria-pressed', !on);
   rotStart = performance.now();
@@ -339,6 +370,8 @@ $('#rot-on').addEventListener('click', () => setTracker(true));
 $('#rot-off').addEventListener('click', () => setTracker(false));
 new IntersectionObserver((es) => {
   const v = es[0].isIntersecting;
+  rotNear = v;
+  if (v) needRot();
   if (v && !rotVisible && !reduce) { rotVisible = true; rotStart = performance.now(); requestAnimationFrame(rotLoop); }
   else if (!v) rotVisible = false;
 }).observe(rot);
@@ -349,7 +382,7 @@ new IntersectionObserver((es) => {
 const photon = $('#photon'), trailP = $('#trail-p'), tg = $('#tg');
 const yr = $('#yr');
 const starCv = $('#starfield'), stctx = starCv.getContext('2d');
-let vh = innerHeight, vw = innerWidth, Y0 = 0, laneX = 0, S1 = 1;
+let vh = viewH, vw = viewW, Y0 = 0, laneX = 0, S1 = 1;
 let emit = { x: 0, y: 0 }, lensY = 0, tgt = { x: 0, y: 0 }, anchors = [], atmo = { a: 0, b: 0 };
 const docTop = (el) => el.getBoundingClientRect().top + scrollY;
 
@@ -376,14 +409,14 @@ function drawHangs(sr) {
 function fitViewer() {
   const top = parseFloat(getComputedStyle($('#scrolly .sticky')).top) || 20;
   const maxH = Math.max(...steps.map((el) => el.firstElementChild.offsetHeight));
-  const fitH = innerHeight - maxH - top - 34, minH = 0.3 * innerHeight;
+  const fitH = viewH - maxH - top - 34, minH = 0.3 * viewH;
   // passt es selbst mit kleinem Bild nicht: im Hochformat so klein wie vertretbar, im Querformat bleibt das Bild, wie es ist
   const v = $('#viewer');
-  if (fitH >= minH || innerHeight > innerWidth) v.style.setProperty('--vfit', Math.floor(Math.max(minH, fitH) * 4 / 3) + 'px');
+  if (fitH >= minH || viewH > viewW) v.style.setProperty('--vfit', Math.floor(Math.max(minH, fitH) * 4 / 3) + 'px');
   else v.style.removeProperty('--vfit');
 }
 function measure() {
-  vh = innerHeight; vw = innerWidth;
+  vh = viewH; vw = viewW;
   fitViewer();
   Y0 = Math.round(vh * 0.46);
   S1 = vh * 0.55;
@@ -421,11 +454,18 @@ function measure() {
   // Bildschritte: Stelle direkt unter dem Bild, an der die Textkacheln stehen bleiben; nur wenn die Kachel dort ganz ins Fenster passt
   pinTop = parseFloat(getComputedStyle($('#scrolly .sticky')).top) + vr.height + 20;
   $('#scrolly').style.setProperty('--pin', pinTop + 'px');
+  firstStepTile.style.marginTop = '';
   stepInfo = steps.map((el) => {
     const h = el.firstElementChild.offsetHeight, pin = pinTop + h + 12 <= vh;
     el.classList.toggle('pin', pin);
     return { el, id: el.dataset.step, pad: parseFloat(getComputedStyle(el).paddingTop), h, pin };
   });
+  // Passt die Kachel zum ersten Bild nicht unter das Bild, läuft sie mit der Seite mit. Damit auch sie erst nach der
+  // Belichtung ins Fenster kommt, steht sie in ihrem Schritt entsprechend weiter unten (und der Schritt wird, falls nötig, länger).
+  if (!stepInfo[0].pin) {
+    const st = stepInfo[0], H = st.el.offsetHeight, m = 0.28 * vh + EXP1 * H - st.pad;
+    firstStepTile.style.marginTop = Math.round(st.pad + m + st.h <= H ? m : (0.28 * vh + EXP1 * st.h - (1 - EXP1) * st.pad) / (1 - EXP1)) + 'px';
+  }
   // Erster Schritt: Nach dem Treffer blendet der Sensor über die Strecke fadeD aus; erst danach beginnt die Belichtung (ab Fortschritt expP0).
   {
     const st = stepInfo[0], hitS = tgt.y - Y0;
@@ -450,9 +490,14 @@ function measure() {
   anchors.sort((a, b) => a.y - b.y);
   laneEl.style.height = Math.max(0, tlEnd - (sr.top + scrollY)) + 'px';     // der Zeitstrahl endet bei 2026, danach fliegt nur noch das Photon
   buildTicks(); drawHangs(sr);
-  starCv.width = Math.round(vw * Math.min(2, devicePixelRatio || 1)); starCv.height = Math.round(vh * Math.min(2, devicePixelRatio || 1));
+  sizeStars();
   sizeViewer(); lastKey = ''; lastU = -1;
   drawOptics();
+  // Lage der Schritte im Dokument: Damit rechnet jedes Bild, statt das Layout abzufragen
+  const place = (o, el) => { const r = el.getBoundingClientRect(); o.top = r.top + scrollY; o.height = r.height; return o; };
+  stepInfo.forEach((st) => place(st, st.el));
+  scaleInfo = ssteps.map((el) => place({}, el));
+  redraw();
 }
 
 function posAt(s) {
@@ -520,23 +565,44 @@ const LAYERS = [
   { n: 9, v: 0.2, r: [1.3, 1.8], a: [0.75, 1] }
 ];
 const SF = LAYERS.flatMap((L) => Array.from({ length: L.n }, () => ({ x: Math.random(), y: Math.random(), v: L.v, r: lerp(L.r[0], L.r[1], Math.random()), a: lerp(L.a[0], L.a[1], Math.random()), f: 3 + Math.random() * 9, ph: Math.random() * 6.28 })));
+// Der Sternenhimmel füllt immer das sichtbare Fenster. Klappt auf dem Telefon die Adressleiste ein, wächst die Fläche mit:
+// Die Sterne behalten ihre Anordnung (ky streckt sie auf die neue Höhe) und bleiben rund.
+let starW = vw, starH = vh;
+function sizeStars() {
+  const d = Math.min(2, devicePixelRatio || 1);
+  starW = starCv.clientWidth || vw; starH = starCv.clientHeight || vh;
+  const w = Math.round(starW * d), h = Math.round(starH * d);
+  if (starCv.width !== w || starCv.height !== h) { starCv.width = w; starCv.height = h; redraw(); }
+}
 function drawStars(s, tw, now) {
-  const w = starCv.width, h = starCv.height, k = w / vw;
+  const w = starCv.width, h = starCv.height, k = w / starW, ky = starH / vh;
   stctx.clearRect(0, 0, w, h);
   stctx.fillStyle = '#e9e6f2';
   for (const st of SF) {
     let y = st.y * vh - (s * st.v) % vh; if (y < 0) y += vh;
+    y *= ky;
     let a = st.a;
     if (tw > 0) a *= 1 - tw * 0.55 * (0.5 + 0.5 * Math.sin(now / 1000 * st.f + st.ph));
     stctx.globalAlpha = a;
-    stctx.beginPath(); stctx.arc(st.x * vw * k, y * k, st.r * k, 0, 6.2832); stctx.fill();
+    stctx.beginPath(); stctx.arc(st.x * starW * k, y * k, st.r * k, 0, 6.2832); stctx.fill();
   }
   stctx.globalAlpha = 1;
 }
 
 let lastS = -1, vel = 0, hitState = false, lastHud = '', lastYr = '', yrOn = false;
+// Gezeichnet wird nur, solange sich etwas bewegt. Danach ruht die Schleife, bis wieder gescrollt wird (wake)
+// oder etwas neu gezeichnet werden muss (redraw: neu gemessen, Bilder fertig geladen).
+let dirty = true, resting = false, looping = true, lastMove = 0;
+function wake() { if (!looping) { looping = true; requestAnimationFrame(frame); } }
+function redraw() { dirty = true; wake(); }
 function frame(now) {
   const s = scrollY;
+  // Steht die Seite still und ist der Schweif zur Ruhe gekommen, bleibt das letzte Bild stehen
+  const rest = s === lastS && Math.abs(vel) < 0.02;
+  if (s !== lastS) lastMove = performance.now();
+  if (rest && resting && !dirty) { looping = false; return; }
+  if (rest) vel = 0;
+  resting = rest; dirty = false;
   bgEl.style.transform = `translate(${bg0.x.toFixed(1)}px, ${(bg0.y - s * GPAR).toFixed(1)}px)`;
   bgEl.style.opacity = (1 - smooth(bgEnd - 1.4 * vh, bgEnd - 0.5 * vh, s)).toFixed(3);
   vel = vel * 0.85 + (s - (lastS < 0 ? s : lastS)) * 0.15; lastS = s;
@@ -552,7 +618,11 @@ function frame(now) {
   photon.style.transform = `translate(${X.toFixed(2)}px, ${Yv.toFixed(2)}px)`;
   const show = hit ? 0 : smooth(flyStart - 70, flyStart, s);
   if (show > 0 && lastShow <= 0 && s < flyEnd) { photon.classList.remove('born'); void photon.offsetWidth; photon.classList.add('born'); }   // kurzes Aufleuchten beim Erscheinen
-  if (show !== lastShow) { photon.style.opacity = show.toFixed(3); lastShow = show; }
+  if (show !== lastShow) {
+    photon.style.opacity = show.toFixed(3);
+    photon.style.animationPlayState = show > 0 ? '' : 'paused';      // unsichtbar muss es nicht pulsieren
+    lastShow = show;
+  }
   if (hit !== hitState) {
     hitState = hit; photon.classList.toggle('gone', hit);
     if (hit) startReveal(); else resetReveal();
@@ -591,8 +661,8 @@ function frame(now) {
   if (onLane !== yrOn) { yr.classList.toggle('on', onLane); yrOn = onLane; }
   for (const t of tickEls) { const hid = onLane && Math.abs(t.y - p.P) < 15; if (hid !== t.hid) { t.el.style.opacity = hid ? 0 : 1; t.hid = hid; } }
   drawStars(s, tw, now);
-  updateViewer();
-  updateScale();
+  updateViewer(s);
+  updateScale(s);
   requestAnimationFrame(frame);
 }
 
@@ -655,7 +725,9 @@ function seeded(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math
 
 // Sichtbarkeit der animierten Flächen
 const vis = new Map();
-const visIO = new IntersectionObserver((es) => es.forEach((e) => vis.set(e.target.id, e.isIntersecting)));
+const visIO = new IntersectionObserver((es) => { es.forEach((e) => vis.set(e.target.id, e.isIntersecting)); redraw(); }, { rootMargin: '300px 0px' });
+// Die Lichtstrahlen am Objektiv bewegen sich nur, solange sie in der Nähe des Bildes sind
+new IntersectionObserver((es) => $('#optics').classList.toggle('live', es[0].isIntersecting), { rootMargin: '100% 0px' }).observe($('#optics'));
 visIO.observe($('#scale-cv'));
 
 /* ---------- Größenvergleich: vom Objektiv zum ELT ---------- */
@@ -720,17 +792,19 @@ function drawHuman(g, X, Y, s, d) {
   const aw = 0.085, ax = W + 0.04;
   for (const m of [-1, 1]) { rr(g, x(m === 1 ? ax : -ax - aw), y(1.37), r(aw), y(0.76) - y(1.37), r(aw / 2)); g.stroke(); }
 }
+// Die Bilder der Spiegel entstehen erst, wenn sie gebraucht werden (span: Kantenlänge des Bildes in Metern)
 const OBJ = [
-  { cx: 0.043, d: 0.0675, name: 'Unser Objektiv', size: '6,75 cm', spr: sprLens() },
-  { cx: 3.1, d: 2.4, name: 'Hubble', size: '2,4 m', spr: sprDisc(2.4, 0.4, 0, '#c9d3e6', '#7f8aa3') },
-  { cx: 8.4, d: 6.6, name: 'JWST', size: '6,5 m', spr: sprJWST() },
-  { cx: 16.8, d: 8.2, name: 'VLT', size: '8,2 m', spr: sprDisc(8.2, 0.62, Math.PI / 4, '#b9c7d6', '#6d7c8f') },
-  { cx: 44.6, d: 39.3, name: 'ELT', size: '39 m', spr: sprELT() }
+  { cx: 0.043, d: 0.0675, name: 'Unser Objektiv', size: '6,75 cm', span: 0.086, make: sprLens },
+  { cx: 3.1, d: 2.4, name: 'Hubble', size: '2,4 m', span: 2.4, make: () => sprDisc(2.4, 0.4, 0, '#c9d3e6', '#7f8aa3') },
+  { cx: 8.4, d: 6.6, name: 'JWST', size: '6,5 m', span: 6.6, make: sprJWST },
+  { cx: 16.8, d: 8.2, name: 'VLT', size: '8,2 m', span: 8.2, make: () => sprDisc(8.2, 0.62, Math.PI / 4, '#b9c7d6', '#6d7c8f') },
+  { cx: 44.6, d: 39.3, name: 'ELT', size: '39 m', span: 39.3, make: sprELT }
 ];
+const sprite = (o) => o.spr || (o.spr = o.make());
 const HUMAN_X = 1.0;                       // steht einen Meter neben dem Objektiv
 const WV = [0.2, 4.9, 12.6, 22.6, 70];     // Bildbreite in Metern je Station
 const scv = $('#scale-cv'), sg = scv.getContext('2d'), ssteps = [...document.querySelectorAll('.sstep')];
-let lastU = -1;
+let lastU = -1, scaleInfo = [];
 function drawScale(u) {
   const g = sg, w = scv.width, h = scv.height, d = dprOf();
   const k = Math.min(WV.length - 2, Math.floor(u)), f = u - k;
@@ -739,10 +813,10 @@ function drawScale(u) {
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.fillStyle = 'rgba(245,245,247,0.4)'; g.fillRect(0, YG, w, Math.max(1, d));
   for (const o of OBJ) {
-    const size = o.spr.span * s, xs = X0 + o.cx * s;
+    const size = o.span * s, xs = X0 + o.cx * s;
     if (xs - size / 2 > w) continue;
     if (size < 3 * d) { g.fillStyle = INK; g.beginPath(); g.arc(xs, YG - Math.max(size / 2, d), Math.max(size / 2, 0.9 * d), 0, 7); g.fill(); }
-    else g.drawImage(o.spr.cv, xs - size / 2, YG - size, size, size);
+    else g.drawImage(sprite(o).cv, xs - size / 2, YG - size, size, size);
     const a = smooth(20 * d, 31 * d, o.d * s);
     if (a > 0) {
       g.globalAlpha = a; g.fillStyle = INK; g.textAlign = 'center';
@@ -754,10 +828,10 @@ function drawScale(u) {
   }
   if (HUMAN_H * s >= 7 * d && X0 + (HUMAN_X - 4) * s <= w) drawHuman(g, X0 + HUMAN_X * s, YG, s, d);
 }
-function updateScale() {
-  if (lastU >= 0 && !vis.get('scale-cv')) return;
+function updateScale(s) {
+  if (!vis.get('scale-cv')) return;      // gezeichnet wird ab kurz bevor die Fläche ins Bild kommt
   const trig = vh * 0.72; let k = 0, p = 0;
-  ssteps.forEach((el, i) => { const r = el.getBoundingClientRect(); if (r.top < trig) { k = i; p = clamp((trig - r.top) / r.height, 0, 1); } });
+  scaleInfo.forEach((r, i) => { const top = r.top - s; if (top < trig) { k = i; p = clamp((trig - top) / r.height, 0, 1); } });
   const u = Math.min(WV.length - 1, k + (k < WV.length - 1 ? smooth(0.4, 0.98, p) : 0));
   const resized = fit(scv);
   if (!resized && Math.abs(u - lastU) < 1e-4) return;
@@ -769,14 +843,39 @@ pickTarget();
 fitViewer(); sizeSensor(); drawSensor(-1);
 measure();
 requestAnimationFrame(frame);
-let mt = 0;
-const remeasure = () => { clearTimeout(mt); mt = setTimeout(() => { fitViewer(); sizeSensor(); drawSensor(hitState ? 3 : -1); measure(); }, 120); };
-addEventListener('resize', remeasure);
+// Neu gemessen wird nur, wenn sich Fenster oder Inhalt geändert haben
+const wrapEl = $('#wrap'), sizes = () => [viewW, viewH, wrapEl.offsetWidth, wrapEl.offsetHeight].join();
+let mt = 0, measured = sizes();
+const remeasure = () => {
+  clearTimeout(mt);
+  mt = setTimeout(() => {
+    syncView();
+    if (sizes() === measured) return;
+    fitViewer(); sizeSensor(); drawSensor(hitState ? 3 : -1); measure();
+    measured = sizes();
+  }, 120);
+};
+addEventListener('resize', () => { sizeStars(); remeasure(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
-new ResizeObserver(remeasure).observe($('#wrap'));
+new ResizeObserver(remeasure).observe(wrapEl);
+// Vorarbeiten für weiter unten: einzeln und nur, solange nicht gescrollt wird. Wer vorher dort ankommt,
+// bekommt sie an Ort und Stelle (needExposure, needRot, sprite).
+// Kommt eine der Flächen in die Nähe (vier Fensterhöhen), läuft der Rest auch während des Scrollens, mit Abstand
+// zwischen den Schritten, damit höchstens einzelne Bilder ausfallen.
+const todo = [needExposure, needRot, ...OBJ.map((o) => () => sprite(o))];
+const soon = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 2000 }) : (f) => setTimeout(f, 80);
+let rush = false;
+function idleWork() {
+  if (!todo.length) return;
+  if (rush || performance.now() - lastMove > 300) todo.shift()();
+  if (rush) setTimeout(idleWork, 200); else soon(idleWork);
+}
+const nearIO = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) rush = true; }, { rootMargin: '400% 0px' });
+[rot, $('#scrolly'), scv].forEach((el) => nearIO.observe(el));
+addEventListener('scroll', wake, { passive: true });
 Promise.all([...frames, fullImg].map((im) => im.decode())).then(() => {
-  prepExposure();
-  ready = true; lastKey = '';
-  prepRot(fullImg); drawRot(60);
+  ready = true; lastKey = ''; redraw();
+  if (rotNear) needRot();
+  setTimeout(idleWork, rush ? 0 : 1000);
 }).catch((e) => console.error('Die Bilder konnten nicht geladen werden', e));
 })();

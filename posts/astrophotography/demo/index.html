@@ -75,6 +75,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   pointer-events: none; will-change: transform;
 }
 #photon.gone { opacity: 0; }
+#m31bg, #photon { opacity: 0; }   /* unsichtbar, bis das Skript sie an ihren Platz gesetzt hat */
 #photon::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 0.5px solid var(--photon); opacity: 0; }
 
 /* ---------- Einstieg ---------- */
@@ -141,6 +142,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .lead { height: max(150px, 36vh); }
 .gap { height: 66vh; }
 .optics .ray { stroke-dasharray: 2 7; }
+.optics:not(.live) .ray { animation-play-state: paused; }   /* weit außerhalb des Bildes ruht die Bewegung */
 .scrolly, .scalewrap { position: relative; }
 .sticky { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); z-index: 5; background: var(--sky); padding-bottom: 6px; }
 .sticky::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 22px; background: linear-gradient(var(--sky), transparent); pointer-events: none; }
@@ -166,7 +168,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 /* Bildschritte: die Textkachel bleibt unter dem Bild stehen, bis der nächste Schritt kommt (--pin setzt das Skript) */
 .step { display: block; }
 .step.pin > .tile { position: sticky; top: var(--pin, 0px); }
-.step[data-step="single"] { min-height: 160vh; }   /* genug Strecke, damit das erste Bild Punkt für Punkt entstehen kann */
+.step[data-step="single"] { min-height: 190vh; }   /* genug Strecke, damit das erste Bild Punkt für Punkt entstehen kann und seine Kachel danach noch stehen bleibt */
+.step[data-step="single"].pin > .tile { opacity: 0; }   /* erscheint erst, wenn die Belichtung durchgescrollt ist (das Skript blendet sie ein) */
 .step[data-step="act3"] { min-height: 85vh; }
 .step[data-step="reg"] { min-height: 110vh; }
 .step[data-step="stack"] { min-height: 190vh; }
@@ -198,7 +201,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   .trio .tile { grid-template-columns: 92px minmax(0, 1fr); column-gap: 28px; align-content: start; }
   .trio .tile .ico { grid-row: 1 / span 2; }
 }
-.end { padding-block: calc(var(--pad) * 1.6); }
+.end { padding-block: calc(var(--pad) * 1.6); margin-top: 6vh; }   /* Schlusswort, etwas abgesetzt von den Kacheln darüber */
 footer { padding-block: 8vh 16px; }
 footer details { border-top: 1px solid var(--line); padding-top: 14px; }
 footer summary { cursor: pointer; font-size: 14px; font-weight: 600; }
@@ -435,12 +438,12 @@ footer p { margin-top: 12px; max-width: none; }
     <div class="head">
       <h2 id="a3">Professionelle Astronomie</h2>
       <p>Auch in der echten Wissenschaft wird nach demselben Prinzip gearbeitet, nur mit deutlich größerem, besserem und maßgefertigtem Equipment.</p>
-      <p>So sind unzählige beeindruckende Bilder entstanden.</p>
+      <p>So sind unzählige beeindruckende Bilder entstanden. Durch sie und andere Signale konnten wir die Zusammensetzung der Atmosphären von Exoplaneten messen, protoplanetare Systeme entdecken, die uns einen Einblick in die Entstehungsgeschichte unseres eigenen Planeten geben, oder Galaxien nachweisen, die bereits kurz nach dem Urknall existierten.</p>
     </div>
     <div class="duo pair">
     <div class="tile media photo">
       <figure>
-        <img src="frames/xdf.webp" width="1000" height="872" alt="Hubble eXtreme Deep Field: tausende ferne Galaxien in allen Formen und Farben vor schwarzem Hintergrund">
+        <img src="frames/xdf.webp" loading="lazy" width="1000" height="872" alt="Hubble eXtreme Deep Field: tausende ferne Galaxien in allen Formen und Farben vor schwarzem Hintergrund">
         <figcaption class="cap">Bild: NASA, ESA, G. Illingworth, D. Magee, P. Oesch (University of California, Santa Cruz), R. Bouwens (Universität Leiden) und das HUDF09-Team</figcaption>
       </figure>
       <div class="body">
@@ -450,7 +453,7 @@ footer p { margin-top: 12px; max-width: none; }
     </div>
     <div class="tile media photo">
       <figure>
-        <img src="frames/m87.webp" width="800" height="800" alt="Schwarzes Loch im Zentrum der Galaxie M87: ein unscharfer, orange leuchtender Ring um einen dunklen Fleck, unten heller als oben">
+        <img src="frames/m87.webp" loading="lazy" width="800" height="800" alt="Schwarzes Loch im Zentrum der Galaxie M87: ein unscharfer, orange leuchtender Ring um einen dunklen Fleck, unten heller als oben">
         <figcaption class="cap">Bild: EHT Collaboration</figcaption>
       </figure>
       <div class="body">
@@ -472,7 +475,7 @@ footer p { margin-top: 12px; max-width: none; }
 
     <div class="head">
       <h2>Je größer der Spiegel, desto mehr Licht</h2>
-      <p>Die Leistungsfähigkeit eines Teleskops ist durch mehrere Eigenschaften beschränkt. Mit am wichtigsten ist jedoch die Spiegelgröße: Sie bestimmt nicht nur die Menge an Licht, die das Teleskop in gleicher Zeit einsammeln kann, sondern auch die Auflösung, die durch die Öffnung physikalisch begrenzt wird. Daher wollen wir immer größer bauen und wählen dabei immer raffiniertere Ansätze, um die physikalischen Grenzen immer weiter auszureizen.</p>
+      <p>Die Leistungsfähigkeit eines Teleskops ist durch mehrere Eigenschaften beschränkt. Mit am wichtigsten ist jedoch die Blendenöffnung: Sie bestimmt nicht nur die Menge an Licht, die das Teleskop in gleicher Zeit einsammeln kann, sondern auch die Auflösung, die durch die Öffnung physikalisch begrenzt wird. Daher wollen wir immer größer bauen und wählen dabei immer raffiniertere Ansätze, um die physikalischen Grenzen immer weiter auszureizen.</p>
     </div>
     <div class="scalewrap">
       <div class="sticky">
@@ -487,7 +490,7 @@ footer p { margin-top: 12px; max-width: none; }
         <article class="sstep"><div class="tile">
           <h3>Hubble</h3>
           <p class="kind">Weltraumteleskop · seit 1990 in der Erdumlaufbahn</p>
-          <p>2,4&nbsp;m Spiegel. Der Fangspiegel in der Mitte und seine vier Streben erzeugen die typischen Strahlen um helle Sterne.</p>
+          <p>Ein 2,4&#8209;m&#8209;Spiegel ermöglichte neue Qualitäten, insbesondere ohne den störenden Einfluss der Erdatmosphäre, da das Teleskop aus dem Weltall aufnimmt. Der Fangspiegel in der Mitte und seine vier Streben erzeugen die typischen Strahlen um helle Sterne.</p>
         </div></article>
         <article class="sstep"><div class="tile">
           <h3>James Webb</h3>
@@ -528,7 +531,7 @@ footer p { margin-top: 12px; max-width: none; }
           <circle class="dot" cx="60" cy="18" r="5"/><circle class="dot" cx="16" cy="94" r="5"/><circle class="dot" cx="104" cy="94" r="5"/>
         </svg>
         <h3>LISA</h3>
-        <p>Ab etwa 2035 fliegen drei Sonden in einem Dreieck mit 2,5&nbsp;Millionen Kilometern Seitenlänge hinter der Erde her. Laser messen ihre Abstände auf wenige Milliardstel Millimeter genau und weisen so Gravitationswellen nach, etwa von verschmelzenden Schwarzen Löchern. Ein Blick ins Universum ganz ohne Licht.</p>
+        <p>Ab etwa 2035 fliegen drei Sonden in einem Dreieck mit 2,5&nbsp;Millionen Kilometern Seitenlänge hinter der Erde her. Laser messen ihre Abstände auf wenige Milliardstel Millimeter genau und weisen so Gravitationswellen nach, etwa von verschmelzenden Schwarzen Löchern. Neben Projekten auf der Erde wie LIGO oder Virgo wird LISA einen komplett neuen Blick ganz ohne Licht ermöglichen und uns eine ganz neue Art der Beobachtung bieten.</p>
       </div>
       <div class="tile">
         <svg class="ico" viewBox="0 0 120 120" aria-hidden="true">
@@ -539,6 +542,11 @@ footer p { margin-top: 12px; max-width: none; }
         <h3>Event Horizon Telescope</h3>
         <p>Das Netz aus Radioteleskopen, dem das Bild von M87* gelang, wird ausgebaut: mehr Standorte und kürzere Wellenlängen sollen die Bilder um die Hälfte schärfer machen und aus Standbildern Filme Schwarzer Löcher. Vorgeschlagen ist außerdem ein Radioteleskop im All, das frühestens 2031 starten und den feinen Lichtring direkt am Schwarzen Loch zeigen soll.</p>
       </div>
+    </div>
+
+    <div class="tile end">
+      <p>Ganz egal, ob ELT, LISA oder EHT: Auch in Zukunft können wir mit fundamental neuen Erkenntnissen rechnen, die mal wieder unseren Horizont erweitern und noch tiefere Blicke in unser Universum zulassen.</p>
+      <p>Wir dürfen gespannt sein, wozu unsere Spezies noch in der Lage ist, denn das Größte an dem Ganzen ist eigentlich etwas ganz anderes: Menschen, die aus Leidenschaft und Neugier für eine Sache zusammenarbeiten, um scheinbar Unmögliches Wirklichkeit werden zu lassen. Als temporäre Reisende auf diesem kosmischen Raumschiff, das wir Erde nennen, erobern wir gemeinsam neue Welten und dürfen uns über die Freundschaften freuen, die wir auf diesem Weg schließen.</p>
     </div>
   </section>
 
