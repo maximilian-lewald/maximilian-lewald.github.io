@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wie beobachten wir eigentlich unser Universum?</title>
+<meta name="description" content="Ein Photon reist 2,5 Millionen Jahre von der Andromeda-Galaxie bis auf den Sensor unserer Kamera. Eine interaktive Geschichte über Amateur-Astrofotografie von Han Seitz-Ly, Laurenz Metzner und Maximilian Lewald.">
+<meta name="author" content="Han Seitz-Ly, Laurenz Metzner, Maximilian Lewald">
+<meta name="theme-color" content="#03040a">
+<style>html, body { margin: 0; } img { max-width: 100%; } [hidden] { display: none !important; }</style>
+<style>
+/* Layout: schwarzer Himmel, abgerundete Kacheln; links ein Zeitstrahl mit Jahreszahlen, an dem das Photon entlangfliegt */
+:root {
+  --sky: #03040a;
+  --tile: #17171a;
+  --tile-2: #2a2a2f;
+  --ink: #f5f5f7;
+  --line: rgba(245, 245, 247, 0.22);
+  --photon: #a6f7bb;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+  --r: 22px;
+  --pad: 20px;
+  --gut: 64px;
+  --gap: 12px;
+  color-scheme: dark;
+}
+@media (min-width: 720px) { :root { --r: 30px; --pad: 32px; --gut: 128px; --gap: 28px; } }
+
+html { background: var(--sky); }
+body {
+  background: var(--sky); color: var(--ink);
+  font-family: var(--font); font-size: 17px; line-height: 1.47; letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sky); }
+#starfield { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.wrap {
+  position: relative; z-index: 1; box-sizing: border-box; max-width: 792px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- Schrift: eine Farbe, drei Größen ---------- */
+h1, h2, h3, p, figure, blockquote { margin: 0; }
+h1, h2, h3 { font-weight: 700; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 9.4vw, 4.4rem); line-height: 1.04; letter-spacing: -0.035em; }
+h2 { font-size: clamp(1.8rem, 6.2vw, 2.6rem); line-height: 1.08; letter-spacing: -0.03em; }
+h3 { font-size: 1.32rem; line-height: 1.18; letter-spacing: -0.02em; }
+p { max-width: 34em; }
+.cap { font-size: 12px; line-height: 1.4; letter-spacing: 0; }
+.n { display: inline-grid; place-items: center; width: 1.55em; height: 1.55em; margin-right: 0.5em; border-radius: 50%; background: var(--tile-2); font-size: 0.72em; vertical-align: 0.12em; }
+a { color: var(--ink); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--photon); outline-offset: 3px; border-radius: 6px; }
+
+/* ---------- Kacheln ---------- */
+.tile { background: var(--tile); border-radius: var(--r); padding: var(--pad); display: grid; gap: 12px; min-width: 0; }
+.tile.media { padding: 0; overflow: hidden; gap: 0; outline: 1px solid rgba(245, 245, 247, 0.1); outline-offset: -1px; }
+.tile.media .body { padding: var(--pad); display: grid; gap: 12px; }
+.tile canvas, .tile img { display: block; width: 100%; max-width: 100%; height: auto; }
+.tile .inset { border-radius: calc(var(--r) - 8px); overflow: hidden; }
+
+/* ---------- Anzeige oben und Photon ---------- */
+#yr {
+  position: fixed; left: 0; top: 0; z-index: 22; padding: 4px 7px; border-radius: 11px; background: var(--tile-2);
+  font-size: 10.5px; font-weight: 700; line-height: 1.15; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s; will-change: transform;
+}
+#yr.on { opacity: 1; }
+#trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; overflow: visible; }
+#photon {
+  position: fixed; left: 0; top: 0; z-index: 21; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 30%, var(--photon) 60%);
+  box-shadow: 0 0 6px 2px rgba(166, 247, 187, 0.85), 0 0 22px 7px rgba(120, 240, 160, 0.32);
+  pointer-events: none; will-change: transform;
+}
+#photon.gone { opacity: 0; }
+#photon::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 0.5px solid var(--photon); opacity: 0; }
+
+/* ---------- Einstieg ---------- */
+.hero { padding-top: calc(env(safe-area-inset-top, 0px) + clamp(84px, 13vh, 132px)); display: grid; gap: 20px; }
+.hero h1, .hero p { position: relative; z-index: 1; }
+.hero h1 { margin-bottom: clamp(22px, 4.5vw, 48px); }
+/* Autorenzeile: nach dem Vorspann, klein und mit einem kurzen Strich abgesetzt */
+.hero .byline { position: relative; margin-top: 8px; padding-top: 16px; font-size: 14px; line-height: 1.4; font-weight: 400; }
+.hero .byline::before { content: ""; position: absolute; left: 0; top: 0; width: 40px; height: 1px; background: var(--ink); opacity: 0.55; }
+.hero .byline b { font-weight: 600; }
+.hero p, .head p { max-width: none; }
+/* Andromeda liegt gedimmt und ohne Rahmen zwischen den Sternen */
+.m31space { margin: 0 -16px; aspect-ratio: 4 / 3; pointer-events: none; }
+@media (min-width: 720px) { .m31space { margin-top: -300px; } }
+@media (min-width: 1000px) { .m31space { margin: -300px -80px 0; } }
+.hero p { text-shadow: 0 0 10px var(--sky), 0 0 22px var(--sky); }   /* bleibt über der Galaxie lesbar */
+#m31bg { position: fixed; left: 0; top: 0; z-index: 0; max-width: none; height: auto; pointer-events: none; will-change: transform; }
+
+/* ---------- Zeitstrahl ---------- */
+.story { position: relative; padding-left: calc(var(--gut) + var(--gap)); margin-top: 73vh; }
+#lane { position: absolute; top: 0; left: var(--gut); width: 1px; height: 100%; background: linear-gradient(to bottom, transparent, var(--line) 160px, var(--line)); }
+.era { display: block; }
+.tick { position: absolute; right: 10px; transform: translateY(-50%); font-size: 10.5px; font-weight: 500; line-height: 1.15; text-align: right; letter-spacing: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tick::after { content: ""; position: absolute; left: calc(100% + 6px); top: 50%; width: 5px; height: 1px; background: var(--ink); }
+.tick.ev { font-weight: 700; }
+.tick.ev::after { left: calc(100% + 6.5px); width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; }
+.sec { display: grid; gap: 14px; padding-top: 16vh; }
+.sec:first-of-type { padding-top: 0; }
+.head { display: grid; gap: 12px; }
+/* Zeitstrahl im echten Maßstab: --L ist die Länge der ganzen 2,5 Millionen Jahre, --f der Anteil bis zu einer Station */
+.timeline { --L: max(1040vh, 8400px); list-style: none; margin: 20vh 0 0; padding: calc(var(--L) * 0.99855) 0 0; position: relative; }
+.timeline > li.at { position: absolute; left: 0; right: 0; top: calc(var(--L) * var(--f)); }
+/* Stationen, die am Zeitstrahl fast auf demselben Punkt liegen: untereinander, eingerückt, mit Linie zum Zeitpunkt */
+.hang { margin-left: 30px; }
+.timeline > .hang + .hang { margin-top: 14px; }
+#hang-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#hang-svg path { fill: none; stroke: var(--ink); stroke-opacity: 0.45; stroke-width: 1; }
+#hang-svg circle { fill: var(--ink); }
+.sec.joined { padding-top: 0; margin-top: 14px; }
+.gapv { height: 12vh; }
+.arrive { padding: 4vh 0 4vh 14px; }   /* etwas Abstand zur Flugbahn des Photons */
+.arrive p { text-shadow: 0 0 10px var(--sky), 0 0 22px var(--sky); }   /* freier Text ohne Kachel, bleibt über den Sternen lesbar */
+.big { font-size: clamp(3.4rem, 15vw, 5.4rem); font-weight: 700; line-height: 1; letter-spacing: -0.04em; }
+
+/* Demos */
+#rot { aspect-ratio: 2 / 1; background: #000; }
+.demo-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.seg { display: inline-flex; background: var(--tile-2); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button { font: 600 14px/1 var(--font); color: var(--ink); background: transparent; border: 0; border-radius: 999px; padding: 9px 14px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #000; }
+.exp { font-weight: 600; font-variant-numeric: tabular-nums; }
+.rig { display: block; width: calc(100% + var(--pad)); max-width: none; margin-inline: calc(var(--pad) / -2); height: auto; }
+.rig .s { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.rig .f { fill: var(--tile); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+.rig .d { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.7; }
+.rig .t { fill: var(--ink); font: 600 15px var(--font); }
+.rig .star { fill: var(--ink); }
+
+/* ---------- Objektiv und Sensor ---------- */
+.optics { position: relative; margin-top: 7vh; }
+.optics svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 6; }
+.optics .rays { transition: opacity 0.5s; }
+.optics.spent .rays { opacity: 0; transition: opacity 1.2s ease 0.4s; }
+.lead { height: max(150px, 36vh); }
+.gap { height: 66vh; }
+.optics .ray { stroke-dasharray: 2 7; }
+.scrolly, .scalewrap { position: relative; }
+.sticky { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); z-index: 5; background: var(--sky); padding-bottom: 6px; }
+.sticky::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 22px; background: linear-gradient(var(--sky), transparent); pointer-events: none; }
+.viewer { margin: 0 auto; position: relative; border-radius: var(--r); overflow: hidden; background: #000; aspect-ratio: 4 / 3; width: min(100%, calc(52vh * 4 / 3), var(--vfit, 100%)); max-width: 100%; }
+.viewer canvas#cv { display: block; width: 100%; height: 100%; }
+#sensor-cv { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.4s; }
+.viewer .tag { position: absolute; left: 12px; top: 12px; padding: 7px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 13px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.viewer .tag { transition: opacity 0.3s; }
+.viewer.clean .tag { opacity: 0; }
+/* das fertige Bild groß: liegt über der Seite und wächst aus dem Bildfenster heraus */
+#lb { position: fixed; inset: 0; z-index: 40; pointer-events: none; visibility: hidden; }
+#lb.on { visibility: visible; }
+#lb-dim { position: absolute; inset: 0; background: #000; opacity: 0; }
+#lb-fig { position: absolute; left: 0; top: 0; margin: 0; transform-origin: 0 0; will-change: transform; }
+#lb-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+#lb-cap { position: absolute; right: 14px; bottom: 11px; max-width: calc(100% - 28px); font-size: clamp(10px, 2.9vw, 13px); line-height: 1.3; font-weight: 500; text-align: right; white-space: nowrap; text-shadow: 0 0 6px #000, 0 0 2px #000; opacity: 0; }   /* Urhebervermerk in der rechten unteren Ecke des Bildes */
+#hist { position: absolute; left: 12px; bottom: 12px; width: 132px; height: 52px; border-radius: 10px; background: rgba(0, 0, 0, 0.6); opacity: 0; transition: opacity 0.3s; }
+#hist.on { opacity: 1; }
+.viewer.clean #hist { opacity: 0; }
+#lb-lo { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 4 / 3; image-rendering: pixelated; }
+.steps { display: grid; }
+.step, .sstep { min-height: 78vh; padding-top: 5vh; display: grid; align-content: start; }
+/* Bildschritte: die Textkachel bleibt unter dem Bild stehen, bis der nächste Schritt kommt (--pin setzt das Skript) */
+.step { display: block; }
+.step.pin > .tile { position: sticky; top: var(--pin, 0px); }
+.step[data-step="single"] { min-height: 160vh; }   /* genug Strecke, damit das erste Bild Punkt für Punkt entstehen kann */
+.step[data-step="act3"] { min-height: 85vh; }
+.step[data-step="reg"] { min-height: 110vh; }
+.step[data-step="stack"] { min-height: 190vh; }
+.step[data-step="stretch"] { min-height: 150vh; }
+.step[data-step="result"] { min-height: 270vh; }
+.formula { font-size: clamp(2.2rem, 9vw, 3rem); font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+
+/* ---------- Schluss ---------- */
+.outro { display: grid; gap: 14px; padding-top: 32vh; }   /* deutlicher Abstand: hier beginnt der Schlussteil */
+.outro .head { padding: 10vh 0 2vh; }
+.stage { margin: 0 auto; border-radius: var(--r); overflow: hidden; background: var(--tile); aspect-ratio: 4 / 3; width: min(100%, calc(60vh * 4 / 3)); max-width: 100%; }
+.stage canvas { display: block; width: 100%; height: 100%; }
+.sstep { min-height: 92vh; }
+.kind { font-weight: 600; }
+.sstep:last-child { min-height: 70vh; }
+.duo { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.ico { width: 92px; height: 92px; }
+.ico * { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ico .dot { fill: var(--photon); stroke: none; }
+.photo figcaption { padding: 10px var(--pad) 0; }
+.pair, .trio { grid-template-columns: minmax(0, 1fr); }
+.pair .photo { align-content: start; }
+.pair .photo img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; }
+@media (min-width: 700px) {
+  .pair .photo { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: start; }
+  .pair .photo .body { align-self: center; }
+  .pair .photo img { aspect-ratio: 4 / 3; }
+  .pair .photo figcaption { padding: 8px 14px 10px; }
+  .trio .tile { grid-template-columns: 92px minmax(0, 1fr); column-gap: 28px; align-content: start; }
+  .trio .tile .ico { grid-row: 1 / span 2; }
+}
+.end { padding-block: calc(var(--pad) * 1.6); }
+footer { padding-block: 8vh 16px; }
+footer details { border-top: 1px solid var(--line); padding-top: 14px; }
+footer summary { cursor: pointer; font-size: 14px; font-weight: 600; }
+footer ul { padding-left: 1.1em; display: grid; gap: 4px; margin: 12px 0 0; }
+footer p { margin-top: 12px; max-width: none; }
+
+@media (min-width: 720px) {
+  body { font-size: 19px; }
+  h3 { font-size: 1.5rem; }
+  .tick, #yr { font-size: 12px; }
+  .era { display: inline; }
+  #yr { border-radius: 999px; padding: 5px 9px; }
+}
+/* breite Bildschirme: der Zeitstrahl rückt in den linken Seitenrand, die Kacheln nutzen die volle Spalte */
+@media (min-width: 1160px) {
+  .story { padding-left: 0; }
+  #lane { left: -60px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .optics .ray { animation: flow 0.9s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -9; } }
+  #photon { animation: pulse 2.4s ease-in-out infinite; }
+  #photon.born::after { animation: ping 1.5s ease-out 1; }
+  @keyframes ping { from { transform: scale(1); opacity: 0.9; } to { transform: scale(10); opacity: 0; } }
+  @keyframes pulse { 50% { box-shadow: 0 0 8px 3px rgba(166, 247, 187, 0.95), 0 0 30px 10px rgba(120, 240, 160, 0.4); } }
+}
+</style>
+</head>
+<body>
+<canvas id="starfield" aria-hidden="true"></canvas>
+<img id="m31bg" src="frames/bg.webp" width="1600" height="1200" alt="" aria-hidden="true">
+<div id="yr" aria-hidden="true"></div>
+<svg id="trail" aria-hidden="true">
+  <defs><linearGradient id="tg" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a6f7bb" stop-opacity="0.95"/><stop offset="1" stop-color="#a6f7bb" stop-opacity="0"/></linearGradient></defs>
+  <path id="trail-p" fill="none" stroke="url(#tg)" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
+<div id="photon" aria-hidden="true"></div>
+
+<div id="lb" aria-hidden="true">
+  <div id="lb-dim"></div>
+  <figure id="lb-fig">
+    <img id="lb-img" src="frames/n1024.webp" width="1280" height="960" alt="">
+    <img id="lb-lo" src="frames/lo_fin.png" width="384" height="288" alt="">
+    <figcaption id="lb-cap">Andromeda-Galaxie (M31) · ©&nbsp;2024 Maximilian Lewald</figcaption>
+  </figure>
+</div>
+
+<main class="wrap" id="wrap">
+  <header class="hero">
+    <h1>Wie beobachten wir eigentlich unser Universum?</h1>
+    <p>Wem ist die Frage unter klarem Sternenhimmel noch nie gekommen: Was ist da draußen eigentlich noch alles? Sind wir alleine im Universum?</p>
+    <p>Angetrieben von der Suche nach Antworten streben Menschen nach immer tieferen Erkenntnissen über unsere Welt und erfinden auf diesem Weg immer mächtigere und komplexere Maschinen, die für uns den Kosmos durchleuchten. Entdeckungen aus den unterschiedlichsten Bereichen – egal ob Halbleiterindustrie, Optik oder Quantenphysik – bündeln sich zu jenen Messinstrumenten, die uns diese überwältigenden Bilder von Galaxien, Gasnebeln und mittlerweile sogar Schwarzen Löchern liefern.</p>
+    <p>Doch selbst Amateurequipment ermöglicht heutzutage Aufnahmen, von denen Galileo Galilei nur zu träumen wagte. Die Entstehung einer solchen Aufnahme wollen wir uns genauer ansehen und begleiten dabei die Reise eines einzelnen Photons von der Galaxie Andromeda bis zu dem Sensor unserer Kamera, beginnend vor 2,5&nbsp;Millionen Jahren, als es den modernen Menschen noch längst nicht gab.</p>
+    <p class="byline">Von <b>Han Seitz-Ly</b>, <b>Laurenz Metzner</b> und <b>Maximilian Lewald</b></p>
+    <div class="m31space" id="m31space" aria-hidden="true"></div>
+  </header>
+
+  <div class="story" id="story">
+    <div id="lane" aria-hidden="true"></div>
+    <svg id="hang-svg" aria-hidden="true"></svg>
+
+    <section class="sec" aria-label="Die Reise des Photons: 2,5 Millionen Jahre">
+      <ol class="timeline">
+        <li class="tile at" style="--f:0" data-d="2.367091e+22" data-o="32" data-tick="2.500.000 b.c.">
+          <h3>Beginn unserer Reise</h3>
+          <p>Andromeda ist so weit weg, dass selbst Licht 2.500.000 Jahre zu uns braucht. Das heißt, wir sehen Andromeda so, wie sie vor 2.500.000 Jahren aussah. Auf der Erde beginnt zu dieser Zeit gerade erst die Steinzeit.</p>
+        </li>
+        <li class="tile at" style="--f:0.27977" data-d="1.704842e+22" data-o="32" data-tick="1.800.000 b.c.">
+          <h3>Aufbruch aus Afrika</h3>
+          <p>Frühe Menschen haben Afrika verlassen. Die ältesten Fossilien außerhalb Afrikas stammen aus Dmanisi im heutigen Georgien.</p>
+        </li>
+        <li class="tile at" style="--f:0.59951" data-d="9.479858e+21" data-o="32" data-tick="1.000.000 b.c.">
+          <h3>Feuer</h3>
+          <p>In einer Höhle in Südafrika brennt ein Feuer. Es ist die älteste bekannte Spur davon, dass Menschen Feuer nutzen.</p>
+        </li>
+        <li class="tile at" style="--f:0.87929" data-d="2.857368e+21" data-o="32" data-tick="300.000 b.c.">
+          <h3>Homo sapiens</h3>
+          <p>In Afrika entsteht unsere eigene Art. Die ältesten bekannten Funde stammen aus Marokko.</p>
+        </li>
+        <li class="tile hang" id="nebra" data-ya="3625">
+          <p class="kind">1.600 b.c.</p>
+          <h3>Himmelsscheibe von Nebra</h3>
+          <p>Erst vor rund 3.600 Jahren – unser Photon hat jetzt schon über 99,8&nbsp;% seiner Strecke hinter sich – fangen wir an, den Himmel wirklich festzuhalten. Zum Beispiel mit der Himmelsscheibe von Nebra aus Deutschland: eine Bronzescheibe mit Sonne, Mond und Sternen aus Gold. Quasi der erste Himmelskompass der Menschheit.</p>
+        </li>
+        <li class="tile hang" data-ya="483">
+          <p class="kind">1543</p>
+          <h3>Nikolaus Kopernikus</h3>
+          <p>Kopernikus postulierte die Kreisbahn der Erde um die Sonne und stellte somit nicht mehr unseren Planeten in den Mittelpunkt, eine damals radikale Idee.</p>
+        </li>
+        <li class="tile hang" data-ya="417">
+          <p class="kind">1609</p>
+          <h3>Galileo Galilei</h3>
+          <p>Galileo richtete als einer der Ersten ein Fernrohr auf den Himmel. Er entdeckte Berge auf dem Mond und vier Monde, die den Jupiter umkreisen. Für ihn war das ein Beleg dafür, dass Kopernikus recht hatte: Nicht alles dreht sich um die Erde, sie selbst bewegt sich um die Sonne.</p>
+          <p>Die Kirche lehrte das Gegenteil, eine ruhende Erde im Mittelpunkt der Schöpfung. 1633 stellte die Inquisition Galileo vor Gericht. Er musste der Lehre von der bewegten Erde abschwören und wurde zu Kerkerhaft verurteilt, die in lebenslangen Hausarrest umgewandelt wurde. Der Legende nach murmelte er nach dem Urteil über die Erde: „Und sie bewegt sich doch.“</p>
+        </li>
+        <li class="tile hang" data-ya="103">
+          <p class="kind">1923</p>
+          <h3>Edwin Hubble</h3>
+          <p>Bis dahin galt Andromeda als Nebel in unserer eigenen Milchstraße. Am damals größten Teleskop der Welt fotografierte Hubble diesen „Andromedanebel“ und fand darin einen Stern, dessen Helligkeit regelmäßig schwankt. Bei solchen Sternen verrät der Takt der Schwankung, wie hell sie wirklich leuchten. Aus dem Vergleich mit ihrer scheinbaren Helligkeit am Himmel ergibt sich die Entfernung.</p>
+          <p>Hubbles Ergebnis: Andromeda liegt weit außerhalb der Milchstraße und ist eine eigene Galaxie. Das Universum war damit schlagartig viel größer als gedacht.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="sec joined" aria-labelledby="a2">
+      <div class="tile hang" data-ya="0.4">
+        <p class="kind">2026</p>
+        <h2 id="a2">Heute</h2>
+        <p>Die Entwicklung moderner Technologie nimmt nur einen winzigen Bruchteil des Zeitraums der gesamten Reise ein. Heutzutage ist Hardware breit verfügbar, mit der wir sogar unsere ganz eigenen Aufnahmen erstellen können. Equipment, das vor ein paar Jahrzehnten noch unvorstellbar gewesen wäre, fängt jetzt genau unser Photon ein und öffnet uns den Blick ins weite Universum.</p>
+      </div>
+      <div class="gapv"></div>
+
+      <div class="head arrive">
+        <h2>Die Ankunft unseres Photons</h2>
+        <p>Galaxien, Nebel und andere Objekte tief im All – sogenannte Deep-Sky-Objekte (DSOs) – zeichnen sich im Allgemeinen durch eine Gemeinsamkeit aus: Sie erscheinen unfassbar dunkel am Nachthimmel.</p>
+        <p>Deshalb widmet sich unsere Aufnahme einem Ziel: so viele Photonen der DSOs wie möglich zu sammeln. Dazu wählen wir für jedes einzelne Bild eine Belichtungszeit von einer Minute; Bilder unserer Smartphones bewegen sich zum Vergleich im Bereich von Bruchteilen einer Sekunde.</p>
+        <p>Was erst einmal nicht zu kompliziert klingt, bedarf tatsächlich eines nicht ganz so trivialen Aufbaus, bei dem es auf viele Kleinigkeiten ankommt.</p>
+        <p>Temperatur, Mondstand, Lichtverschmutzung, Luftfeuchtigkeit und Wolken, exakte Ausrichtung am Himmel, Wind, Fokussierung und vieles mehr tragen am Ende entscheidend zur Qualität des Ergebnisses bei.</p>
+      </div>
+      <div class="gapv"></div>
+
+      <div class="tile" data-d="1.07925e12">
+        <h3>Unser Aufbau</h3>
+        <svg class="rig" viewBox="0 0 392 300" role="img" aria-label="Skizze unseres Aufbaus: Stativ, darauf die Polhöhenwiege mit dem Star Adventurer, dessen Achse zum Himmelsnordpol zeigt; auf einem Kugelkopf die Kamera mit dem Samyang-Objektiv und Gegenlichtblende, ausgerichtet auf Andromeda">
+          <line class="d" x1="127" y1="86" x2="88" y2="39"/>
+          <path class="star" d="M84 24 l2 6 6 0 -5 4 2 6 -5 -4 -5 4 2 -6 -5 -4 6 0z"/>
+          <text class="t" x="6" y="18">Himmelsnordpol</text>
+          <line class="d" x1="219" y1="71" x2="300" y2="14"/>
+          <ellipse cx="312" cy="9" rx="12" ry="4" transform="rotate(-31 312 9)" fill="var(--ink)" opacity="0.85"/>
+          <text class="t" x="330" y="26">M31</text>
+          <path class="s" d="M190 212 L138 292 M202 212 L254 292 M196 214 L199 296"/>
+          <rect class="f" x="182" y="205" width="28" height="10" rx="2"/>
+          <path class="f" d="M176 206 H214 V199 L192 194 L168 166 L163 170 L177 199 Z"/>
+          <circle class="f" cx="205" cy="195" r="4"/>
+          <g transform="translate(180 180) rotate(-130)">
+            <rect class="f" x="-27" y="16" width="12" height="8" rx="2"/>
+            <rect class="f" x="-17" y="1" width="34" height="56" rx="5"/>
+            <circle class="s" cx="0" cy="40" r="9"/>
+            <circle class="s" cx="0" cy="40" r="3.5"/>
+            <circle cx="9" cy="24" r="1.6" fill="var(--photon)"/>
+            <rect class="f" x="17" y="9" width="6" height="22" rx="2"/>
+            <rect class="f" x="23" y="13" width="5" height="14" rx="1"/>
+            <path class="s" d="M28 20 H36"/>
+            <circle class="f" cx="41" cy="20" r="6"/>
+          </g>
+          <g transform="translate(155.5 115) rotate(-35)">
+            <rect class="f" x="-8" y="15" width="14" height="5" rx="1"/>
+            <rect class="f" x="-9" y="-23" width="12" height="7" rx="2"/>
+            <rect class="f" x="-12" y="-17" width="22" height="32" rx="3"/>
+            <rect class="f" x="10" y="-11" width="6" height="22" rx="1"/>
+            <rect class="f" x="16" y="-13" width="36" height="26" rx="2"/>
+            <path class="s" d="M24 -13 V13 M27 -13 V13 M30 -13 V13 M42 -13 V13"/>
+            <path class="f" d="M52 -13 L72 -16 V16 L52 13 Z"/>
+          </g>
+          <path class="d" d="M112 104 L141 110" stroke-dasharray="none"/>
+          <text class="t" x="52" y="108">Kamera</text>
+          <path class="d" d="M207 101 L246 108" stroke-dasharray="none"/>
+          <text class="t" x="250" y="113">Samyang 135 mm</text>
+          <path class="d" d="M230 160 L246 160" stroke-dasharray="none"/>
+          <text class="t" x="250" y="165">Star Adventurer 2i</text>
+          <path class="d" d="M240 270 L260 262" stroke-dasharray="none"/>
+          <text class="t" x="264" y="266">Stativ</text>
+        </svg>
+        <p>Für unsere Aufnahme verwenden wir eine handelsübliche Systemkamera mit einem lichtstarken Objektiv und einem Star-Tracker auf einem robusten Stativ.</p>
+      </div>
+      <div class="gapv"></div>
+
+      <div class="tile" data-d="3.844e8">
+        <h3>Der Star-Tracker</h3>
+        <canvas id="rot" class="inset" width="320" height="160" role="img" aria-label="Verrauschtes Einzelbild nach einer Minute Belichtung, ohne oder mit Nachführung"></canvas>
+        <div class="demo-bar">
+          <div class="seg" role="group" aria-label="Nachführung">
+            <button type="button" id="rot-off" aria-pressed="true">Ohne Tracker</button>
+            <button type="button" id="rot-on" aria-pressed="false">Mit Tracker</button>
+          </div>
+          <span class="exp" id="rot-t">Belichtung 0:00 / 1:00</span>
+        </div>
+        <p>Der Sternenhimmel scheint über uns zu wandern, doch in Wirklichkeit ist es die Erde, die sich durch ihre Eigenrotation unter ihm wegdreht. Um das auszugleichen, montieren wir die Kamera auf einem Motor, der genau gegen die Drehung der Erde läuft. So bleibt immer der gleiche Himmelsausschnitt im Sichtfeld der Kamera, und die Sterne ziehen selbst bei einer Minute Belichtungszeit keine Striche.</p>
+      </div>
+      <div class="gapv"></div>
+
+      <div class="tile" data-d="1">
+        <h3>Einfangen unseres Photons durch die Linse</h3>
+        <p>Über eine große Objektiv-Öffnung wird unser Photon nach dieser unglaublichen Reise endlich eingefangen und auf den Sensor geleitet. Die Chance, dass ein Photon von Andromeda genau auf diesen trifft, ist mit etwa 1&nbsp;zu&nbsp;2&nbsp;Oktillionen, einer 2 mit 48 Nullen, unfassbar klein.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="optics" id="optics">
+    <svg id="optics-svg" aria-hidden="true"></svg>
+    <div class="lead" id="lens-anchor" data-d="0.4"></div>
+    <div class="gap" id="lens-front" data-d="0.166"></div>
+  </div>
+
+  <section class="scrolly" id="scrolly" aria-label="Vom ersten Bild zum fertigen Bild">
+    <div class="sticky">
+      <figure class="viewer" id="viewer">
+        <canvas id="cv" role="img" aria-label="Foto der Andromeda-Galaxie: vom verrauschten Einzelbild bis zum fertigen Bild aus 1.024 Aufnahmen"></canvas>
+        <canvas id="sensor-cv" aria-hidden="true"></canvas>
+        <canvas id="hist" width="264" height="104" aria-hidden="true"></canvas>
+        <span class="tag" id="tag">Sensor wartet auf Licht</span>
+      </figure>
+    </div>
+    <div class="steps">
+      <article class="step" data-step="single"><div class="tile">
+        <h3>Das erste Bild</h3>
+        <p>Trotz einer Belichtungszeit von 1&nbsp;Minute erhalten wir ein extrem verrauschtes Bild, auf dem kaum Details erkennbar sind.</p>
+      </div></article>
+      <article class="step" data-step="act3"><div class="tile">
+        <h2>Aus tausend Bildern wird eines</h2>
+        <p>Um feinste Strukturen sichtbar zu machen, bedienen wir uns deshalb nun Methodiken der Data Science: Wir nehmen nämlich nicht nur ein Bild auf, sondern über tausend. Nacht für Nacht. Und verarbeiten sie in einem mehrschrittigen Prozess zu einem einzigen.</p>
+      </div></article>
+      <article class="step" data-step="reg"><div class="tile">
+        <h3><span class="n">1</span>Registrieren</h3>
+        <p>Da die Bilder untereinander einen leichten Versatz haben, richten wir sie anhand ihres Sternenmusters perfekt aufeinander aus. Dieser Schritt heißt „Registrieren“.</p>
+      </div></article>
+      <article class="step" data-step="stack"><div class="tile">
+        <h3><span class="n">2</span>Stacking</h3>
+        <p class="formula">SNR ∝ √N</p>
+        <p>Für jede Position im Bild mitteln wir nun alle Pixelwerte aller Bilder. So erhöhen wir das Signal-Rausch-Verhältnis. Das ist der wesentliche Schritt, der unsere feinen Details sichtbar macht. Mit Drizzle lässt sich dabei zusätzlich Auflösung zurückgewinnen.</p>
+      </div></article>
+      <article class="step" data-step="stretch"><div class="tile">
+        <h3><span class="n">3</span>Stretching</h3>
+        <p>Das Bild ist zu diesem Zeitpunkt eigentlich noch komplett dunkel, da es sich im rein technischen Raw-Format befindet. Erst durch „Stretching“ hellen wir die für uns interessanten Teile des Bildes auf.</p>
+      </div></article>
+      <article class="step" data-step="result"><div class="tile">
+        <h3><span class="n">4</span>Finale Anpassungen</h3>
+        <p>Letzte Schritte wie Schärfen (Deconvolution), Rauschentfernung, Einfügen von Schmalband-Aufnahmen und Farbkalibrierung finalisieren das Bild. Am Ende besteht es aus 1.024 Einzelaufnahmen, was einer Gesamtbelichtungszeit von über 17&nbsp;Stunden entspricht.</p>
+      </div></article>
+    </div>
+  </section>
+
+  <section class="outro" aria-labelledby="a3">
+    <div class="head">
+      <h2 id="a3">Professionelle Astronomie</h2>
+      <p>Auch in der echten Wissenschaft wird nach demselben Prinzip gearbeitet, nur mit deutlich größerem, besserem und maßgefertigtem Equipment.</p>
+      <p>So sind unzählige beeindruckende Bilder entstanden.</p>
+    </div>
+    <div class="duo pair">
+    <div class="tile media photo">
+      <figure>
+        <img src="frames/xdf.webp" width="1000" height="872" alt="Hubble eXtreme Deep Field: tausende ferne Galaxien in allen Formen und Farben vor schwarzem Hintergrund">
+        <figcaption class="cap">Bild: NASA, ESA, G. Illingworth, D. Magee, P. Oesch (University of California, Santa Cruz), R. Bouwens (Universität Leiden) und das HUDF09-Team</figcaption>
+      </figure>
+      <div class="body">
+        <h3>Hubble eXtreme Deep Field</h3>
+        <p>Mit dem nach Edwin Hubble benannten Weltraumteleskop wurde, wie damals von ihm selbst, der Blick auf unser Universum nochmals revolutioniert: Selbst in scheinbar leeren Teilen unseres Nachthimmels wimmelt es nur so von fremden Galaxien.</p>
+      </div>
+    </div>
+    <div class="tile media photo">
+      <figure>
+        <img src="frames/m87.webp" width="800" height="800" alt="Schwarzes Loch im Zentrum der Galaxie M87: ein unscharfer, orange leuchtender Ring um einen dunklen Fleck, unten heller als oben">
+        <figcaption class="cap">Bild: EHT Collaboration</figcaption>
+      </figure>
+      <div class="body">
+        <h3>Schwarzes Loch M87*</h3>
+        <p>Das erste Bild eines Schwarzen Lochs: 6,5&nbsp;Milliarden Sonnenmassen im Zentrum der Galaxie M87, 55&nbsp;Millionen Lichtjahre entfernt. Der Ring ist heißes Gas, das um das Schwarze Loch kreist, der dunkle Fleck sein Schatten. Aufgenommen wurde mit Radiowellen, die Farbe ist künstlich.</p>
+      </div>
+    </div>
+    <div class="tile media photo">
+      <figure>
+        <img src="frames/jwst.webp" width="640" height="640" loading="lazy" alt="Spiralgalaxie IC 5332 im Infraroten: ein dichtes, helles Geflecht aus Gas und Staub, das sich spiralförmig um die Mitte windet">
+        <figcaption class="cap">Bild: ESA/Webb, NASA &amp; CSA, J.&nbsp;Lee und die Teams PHANGS-JWST und PHANGS-HST</figcaption>
+      </figure>
+      <div class="body">
+        <h3>Galaxie IC&nbsp;5332</h3>
+        <p>Das James-Webb-Teleskop beobachtet im Infraroten. In diesem Licht wird Staub durchlässig, und statt der Sterne zeigt sich das feine Geflecht aus Gas und Staub, das den Spiralarmen dieser 30&nbsp;Millionen Lichtjahre entfernten Galaxie folgt.</p>
+      </div>
+    </div>
+    </div>
+
+    <div class="head">
+      <h2>Je größer der Spiegel, desto mehr Licht</h2>
+      <p>Die Leistungsfähigkeit eines Teleskops ist durch mehrere Eigenschaften beschränkt. Mit am wichtigsten ist jedoch die Spiegelgröße: Sie bestimmt nicht nur die Menge an Licht, die das Teleskop in gleicher Zeit einsammeln kann, sondern auch die Auflösung, die durch die Öffnung physikalisch begrenzt wird. Daher wollen wir immer größer bauen und wählen dabei immer raffiniertere Ansätze, um die physikalischen Grenzen immer weiter auszureizen.</p>
+    </div>
+    <div class="scalewrap">
+      <div class="sticky">
+        <figure class="stage"><canvas id="scale-cv" role="img" aria-label="Größenvergleich: unser Kameraobjektiv Samyang 135 Millimeter mit 6,75 Zentimetern Öffnung, das Weltraumteleskop Hubble mit 2,4 Metern neben einem Menschen, James Webb mit 6,5 Metern, das Very Large Telescope mit 8,2 Metern und das Extremely Large Telescope mit 39 Metern"></canvas></figure>
+      </div>
+      <div class="steps">
+        <article class="sstep"><div class="tile">
+          <h3>Unser Objektiv</h3>
+          <p class="kind">Kameraobjektiv · Samyang 135&nbsp;mm f/2</p>
+          <p>Ein Teleobjektiv für normale Kameras. Seine Öffnung misst 6,75&nbsp;cm.</p>
+        </div></article>
+        <article class="sstep"><div class="tile">
+          <h3>Hubble</h3>
+          <p class="kind">Weltraumteleskop · seit 1990 in der Erdumlaufbahn</p>
+          <p>2,4&nbsp;m Spiegel. Der Fangspiegel in der Mitte und seine vier Streben erzeugen die typischen Strahlen um helle Sterne.</p>
+        </div></article>
+        <article class="sstep"><div class="tile">
+          <h3>James Webb</h3>
+          <p class="kind">Weltraumteleskop für Infrarotlicht · 1,5&nbsp;Millionen km von der Erde entfernt</p>
+          <p>6,5&nbsp;m aus 18 vergoldeten Sechsecken. Seit 2022 sieht Webb Galaxien, deren Licht über 13&nbsp;Milliarden Jahre unterwegs war.</p>
+        </div></article>
+        <article class="sstep"><div class="tile">
+          <h3>Very Large Telescope</h3>
+          <p class="kind">Spiegelteleskop · Atacama-Wüste, Chile</p>
+          <p>8,2&nbsp;m aus einem Stück. Vier davon stehen auf dem Berg Paranal und gleichen das Flimmern der Luft mit verformbaren Spiegeln aus.</p>
+        </div></article>
+        <article class="sstep"><div class="tile">
+          <h3>Extremely Large Telescope</h3>
+          <p class="kind">Spiegelteleskop im Bau · Atacama-Wüste, Chile</p>
+          <p>Ein gigantisches Mosaik aus 798 Segmenten bildet einen 39&nbsp;m großen Spiegel. Auf dem Berg Cerro Armazones wird das Teleskop nach seiner Fertigstellung in den nächsten Jahren 270.000-mal so viel Licht wie unser Objektiv einfangen und eine für optische Teleskope bisher unerreichte Schärfe ermöglichen.</p>
+        </div></article>
+      </div>
+    </div>
+
+    <div class="head">
+      <h2>Was bringt die Zukunft?</h2>
+    </div>
+    <div class="duo trio">
+      <div class="tile">
+        <svg class="ico" viewBox="0 0 120 120" aria-hidden="true">
+          <path d="M22 44 Q54 92 100 50"/><path d="M22 44 L100 50"/>
+          <path d="M57 73 L70 28 M36 51 L70 28 M88 55 L70 28"/>
+          <path d="M57 73 L57 100 M40 100 L74 100"/>
+          <circle class="dot" cx="70" cy="28" r="5"/>
+        </svg>
+        <h3>Square Kilometre Array</h3>
+        <p>Seit Ende 2022 entstehen in Südafrika 197&nbsp;Parabolantennen und in Australien über 130.000 kleine Antennen. Zusammengeschaltet bilden sie die zwei größten Radioteleskope der Welt. Sie sollen unter anderem das Licht der ersten Sterne und Galaxien aufspüren. Der wissenschaftliche Betrieb beginnt in den kommenden Jahren schrittweise.</p>
+      </div>
+      <div class="tile">
+        <svg class="ico" viewBox="0 0 120 120" aria-hidden="true">
+          <path d="M60 18 L16 94 L104 94 Z"/>
+          <path d="M40 66 q5 -8 10 0 t10 0 t10 0 t10 0"/>
+          <circle class="dot" cx="60" cy="18" r="5"/><circle class="dot" cx="16" cy="94" r="5"/><circle class="dot" cx="104" cy="94" r="5"/>
+        </svg>
+        <h3>LISA</h3>
+        <p>Ab etwa 2035 fliegen drei Sonden in einem Dreieck mit 2,5&nbsp;Millionen Kilometern Seitenlänge hinter der Erde her. Laser messen ihre Abstände auf wenige Milliardstel Millimeter genau und weisen so Gravitationswellen nach, etwa von verschmelzenden Schwarzen Löchern. Ein Blick ins Universum ganz ohne Licht.</p>
+      </div>
+      <div class="tile">
+        <svg class="ico" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="46"/><ellipse cx="60" cy="60" rx="20" ry="46"/><ellipse cx="60" cy="60" rx="46" ry="15"/>
+          <path d="M33 40 L84 36 L92 70 L52 92 L24 72 Z M33 40 L92 70 M84 36 L52 92 M24 72 L84 36"/>
+          <circle class="dot" cx="33" cy="40" r="4"/><circle class="dot" cx="84" cy="36" r="4"/><circle class="dot" cx="92" cy="70" r="4"/><circle class="dot" cx="52" cy="92" r="4"/><circle class="dot" cx="24" cy="72" r="4"/>
+        </svg>
+        <h3>Event Horizon Telescope</h3>
+        <p>Das Netz aus Radioteleskopen, dem das Bild von M87* gelang, wird ausgebaut: mehr Standorte und kürzere Wellenlängen sollen die Bilder um die Hälfte schärfer machen und aus Standbildern Filme Schwarzer Löcher. Vorgeschlagen ist außerdem ein Radioteleskop im All, das frühestens 2031 starten und den feinen Lichtring direkt am Schwarzen Loch zeigen soll.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <details>
+      <summary>Quellen und Bildnachweise</summary>
+      <p class="cap">Das fertige Andromeda-Bild ist unsere eigene Aufnahme (Bild: Maximilian Lewald). Während das Bild entsteht, ist es gerastert und mit verringerter Farbsättigung dargestellt (384 × 288 Bildpunkte); volle Auflösung und Farbe erscheinen erst im fertigen Bild. Bis zum Stretching ist es außerdem dunkel dargestellt; echte ungestreckte Rohdaten wären noch deutlich dunkler, fast schwarz. Diese dunkle Fassung ist aus dem fertigen Foto zurückgerechnet. Beim ersten Bild läuft die Belichtungsanzeige gleichmäßig, während das Licht in der Animation erst spärlich und dann immer schneller eintrifft; in Wirklichkeit kommt es gleichmäßig an. Die Stufen mit weniger Bildern sind ebenfalls daraus berechnet: Dem Foto wurde so viel künstliches Rauschen hinzugefügt, wie bei 1, 4, 64 und 256 Bildern zu erwarten ist. Die Teleskope im Größenvergleich und alle Animationen sind gezeichnet. Das Hubble eXtreme Deep Field, das Bild des Schwarzen Lochs M87* und das Bild der Galaxie IC&nbsp;5332 sind echte Aufnahmen. Das Bild von IC&nbsp;5332 hat das James-Webb-Teleskop mit seinem Instrument für das mittlere Infrarot aufgenommen (ESA/Webb, NASA &amp; CSA, J.&nbsp;Lee und die Teams PHANGS-JWST und PHANGS-HST; CC BY 4.0); verwendet ist ein Ausschnitt aus dem freien Lehrbuch OpenStax Astronomy 2e, Kapitel 26. Das Bild von M87* stammt von der Event Horizon Telescope Collaboration (veröffentlicht von der ESO unter CC BY 4.0); verwendet ist ein Ausschnitt aus dem freien Lehrbuch OpenStax Astronomy 2e, Kapitel 27. Die Trefferchance von 1 zu 2 Oktillionen ist die Fläche der Objektivöffnung geteilt durch die Fläche einer Kugel mit 2,5 Millionen Lichtjahren Radius. Vor dem Objektiv schwenkt das Photon in einem Bogen in sein Lichtbündel ein; das dient nur der Darstellung, Licht fliegt geradeaus. Das Objektiv ist stark vereinfacht als eine einzige Linse gezeichnet; das echte hat elf Linsen in sieben Gruppen. Der Sensor ist vergrößert dargestellt: In Wirklichkeit ist er mit 23,5&nbsp;mm Breite (angenommen ist das APS-C-Format) deutlich kleiner als die 65&nbsp;mm große Frontlinse. Am Zeitstrahl steht b.c. für Jahre vor Christus. Der Zeitstrahl ist maßstäblich. Die Stationen ab der Himmelsscheibe von Nebra liegen dort fast auf demselben Punkt, deshalb stehen ihre Kacheln untereinander und sind mit Linien an ihren Zeitpunkt angebunden.</p>
+      <ul class="cap">
+        <li><a href="https://en.wikipedia.org/wiki/Andromeda_Galaxy" target="_blank" rel="noopener">Andromeda-Galaxie (Wikipedia)</a></li>
+        <li><a href="https://www.britannica.com/place/Dmanisi" target="_blank" rel="noopener">Frühe Menschen in Dmanisi, Georgien (Britannica)</a></li>
+        <li><a href="https://www.nature.com/articles/nature.2012.10372" target="_blank" rel="noopener">Älteste Spur von Feuernutzung, Wonderwerk-Höhle (Nature)</a></li>
+        <li><a href="https://www.mpg.de/11322481/oldest-homo-sapiens-fossils-at-jebel-irhoud-morocco" target="_blank" rel="noopener">Älteste Homo-sapiens-Fossilien, Jebel Irhoud (Max-Planck-Gesellschaft)</a></li>
+        <li><a href="https://en.wikipedia.org/wiki/Nebra_disk" target="_blank" rel="noopener">Himmelsscheibe von Nebra (Wikipedia)</a></li>
+        <li><a href="https://www.loc.gov/collections/finding-our-place-in-the-cosmos-with-carl-sagan/articles-and-essays/modeling-the-cosmos/galileo-and-the-telescope/" target="_blank" rel="noopener">Galileo und das Fernrohr (Library of Congress)</a></li>
+        <li><a href="https://carnegiescience.edu/about/history/archives/plate-archives/m31var" target="_blank" rel="noopener">Hubbles Fotoplatte von 1923 (Carnegie Science)</a></li>
+        <li><a href="https://science.nasa.gov/mission/hubble/science/universe-uncovered/hubble-deep-fields/" target="_blank" rel="noopener">Hubble Deep Fields (NASA)</a></li>
+        <li><a href="https://science.nasa.gov/missions/webb/nasa-webb-pushes-boundaries-of-observable-universe-closer-to-big-bang" target="_blank" rel="noopener">James Webb: fernste Galaxie (NASA)</a></li>
+        <li><a href="https://www.nsf.gov/news/astronomers-capture-first-image-black-hole" target="_blank" rel="noopener">Event Horizon Telescope (NSF)</a></li>
+        <li><a href="https://elt.eso.org/about/facts" target="_blank" rel="noopener">Extremely Large Telescope (ESO)</a></li>
+        <li><a href="https://www.esa.int/Science_Exploration/Space_Science/LISA/LISA_factsheet" target="_blank" rel="noopener">LISA (ESA)</a></li>
+        <li><a href="https://www.esa.int/Science_Exploration/Space_Science/LISA/Construction_of_ESA_s_ambitious_LISA_mission_begins" target="_blank" rel="noopener">Baubeginn von LISA (ESA)</a></li>
+        <li><a href="https://www.skao.int/en/647/timeline-science" target="_blank" rel="noopener">Square Kilometre Array, Zeitplan (SKAO)</a></li>
+        <li><a href="https://www.space.com/square-kilometre-array-observatory-skao" target="_blank" rel="noopener">Square Kilometre Array, Überblick (Space.com)</a></li>
+        <li><a href="https://eventhorizontelescope.org/blog/eht-makes-highest-resolution-black-hole-detections-earth" target="_blank" rel="noopener">Schärfere Beobachtungen und Ausbau des Event Horizon Telescope (EHT)</a></li>
+        <li><a href="https://arxiv.org/html/2608.00890" target="_blank" rel="noopener">Black Hole Explorer, Stand 2026 (arXiv)</a></li>
+        <li><a href="https://github.com/openstax/osbooks-astronomy" target="_blank" rel="noopener">OpenStax Astronomy 2e (Quelle der Bilder von M87* und IC 5332)</a></li>
+        <li><a href="https://en.wikipedia.org/wiki/Galileo_affair" target="_blank" rel="noopener">Der Fall Galilei (Wikipedia)</a></li>
+      </ul>
+    </details>
+  </footer>
+</main>
+
+<script src="story.js"></script>
+</body>
+</html>
