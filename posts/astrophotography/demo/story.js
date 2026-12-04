@@ -189,12 +189,12 @@ const firstStepTile = steps[0].firstElementChild, lastStepTile = steps[steps.len
 let pinTop = 0, stepInfo = [];
 function updateViewer(s) {
   // Ein Schritt beginnt, wenn seine Kachel unter dem Bild einrastet, und ist fertig, wenn sie weiterläuft.
-  let id = 'single', p = 0, lead = 0, pinned = false;
+  let id = 'single', p = 0, lead = 0, pinned = false, low = false;
   stepInfo.forEach((st, i) => {
     // Lage des Schritts im Fenster, aus der in measure() gemerkten Lage im Dokument
-    const r = { top: st.top - s, bottom: st.top - s + st.height, height: st.height }, trig = st.pin ? pinTop - st.pad : vh * 0.72;
+    const r = { top: st.top - s, bottom: st.top - s + st.height, height: st.height }, trig = st.pin ? st.pinY - st.pad : vh * 0.72;
     if (r.top >= trig) return;
-    id = st.id; pinned = st.pin;
+    id = st.id; pinned = st.pin; low = st.low;
     p = clamp((trig - r.top) / Math.max(1, st.pin ? r.height - st.pad - st.h : r.height), 0, 1);
     // Kachelwechsel: von dem Moment, in dem diese Kachel weiterläuft, bis die nächste eingerastet ist
     const nx = stepInfo[i + 1];
@@ -222,7 +222,8 @@ function updateViewer(s) {
   const z = id === 'result' ? smooth(0.27, 0.5, p) * (1 - smooth(0.85, 0.97, p)) : 0;
   updateLightbox(z, 0);
   // die letzte Kachel ist sicher verschwunden, bevor das Bild wieder klein wird (auf niedrigen Bildschirmen wäre sie sonst noch nicht ganz oben hinaus)
-  const tileOp = id === 'result' && pinned ? (1 - smooth(0.66, 0.8, p)).toFixed(2) : '';
+  // (steht sie tief, weil sie nicht ganz unter das Bild passt, blendet sie schon aus, während das Bild wächst: sonst ragte sie über dem großen Bild hervor)
+  const tileOp = id === 'result' && pinned ? (1 - (low ? smooth(0.36, 0.5, p) : smooth(0.66, 0.8, p))).toFixed(2) : '';
   if (tileOp !== lastTileOp) { lastStepTile.style.opacity = tileOp; lastTileOp = tileOp; }
   if (S.hist !== lastHist) { histCv.classList.toggle('on', S.hist); lastHist = S.hist; }
 }
@@ -406,9 +407,10 @@ function drawHangs(sr) {
   $('#hang-svg').innerHTML = out;
 }
 // Auf niedrigen Bildschirmen wird das Bild so weit verkleinert, dass auch die höchste Textkachel noch darunter passt (bis zu einer Mindestgröße).
+// Die letzte Kachel zählt dabei nicht mit: Sie ist die längste und rückt notfalls ein Stück hinter das Bild (siehe measure), statt es für alle Schritte zu verkleinern.
 function fitViewer() {
   const top = parseFloat(getComputedStyle($('#scrolly .sticky')).top) || 20;
-  const maxH = Math.max(...steps.map((el) => el.firstElementChild.offsetHeight));
+  const maxH = Math.max(...steps.slice(0, -1).map((el) => el.firstElementChild.offsetHeight));
   const fitH = viewH - maxH - top - 34, minH = 0.3 * viewH;
   // passt es selbst mit kleinem Bild nicht: im Hochformat so klein wie vertretbar, im Querformat bleibt das Bild, wie es ist
   const v = $('#viewer');
@@ -455,10 +457,21 @@ function measure() {
   pinTop = parseFloat(getComputedStyle($('#scrolly .sticky')).top) + vr.height + 20;
   $('#scrolly').style.setProperty('--pin', pinTop + 'px');
   firstStepTile.style.marginTop = '';
-  stepInfo = steps.map((el) => {
-    const h = el.firstElementChild.offsetHeight, pin = pinTop + h + 12 <= vh;
-    el.classList.toggle('pin', pin);
-    return { el, id: el.dataset.step, pad: parseFloat(getComputedStyle(el).paddingTop), h, pin };
+  stepInfo = steps.map((el, i) => {
+    const h = el.firstElementChild.offsetHeight, fits = pinTop + h + 12 <= vh;
+    // Die Kachel zum fertigen Bild ist länger. Passt sie nicht ganz unter das Bild, bleibt sie trotzdem stehen, mit dem unteren Rand am
+    // Fensterrand; ihr Anfang, der beim Hereinlaufen schon zu lesen war, liegt dann hinter dem Bild.
+    const low = !fits && i === steps.length - 1 && vh - pinTop >= 260;
+    let pinY = pinTop;
+    if (low) {
+      // so viel der Kachel muss hinter das Bild; die Überschrift bleibt dabei ganz sichtbar oder verschwindet ganz, nie halb
+      const tile = el.firstElementChild, para = tile.querySelector('p');
+      const need = pinTop + h + 12 - vh, head = para ? para.getBoundingClientRect().top - tile.getBoundingClientRect().top - 4 : 0;
+      pinY = pinTop - (need <= 24 ? need : Math.max(need, head));
+    }
+    el.classList.toggle('pin', fits || low);
+    if (low) el.style.setProperty('--pin', pinY + 'px'); else el.style.removeProperty('--pin');
+    return { el, id: el.dataset.step, pad: parseFloat(getComputedStyle(el).paddingTop), h, pin: fits || low, pinY, low };
   });
   // Passt die Kachel zum ersten Bild nicht unter das Bild, läuft sie mit der Seite mit. Damit auch sie erst nach der
   // Belichtung ins Fenster kommt, steht sie in ihrem Schritt entsprechend weiter unten (und der Schritt wird, falls nötig, länger).
