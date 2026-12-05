@@ -186,11 +186,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .kind { font-weight: 600; }
 .sstep:last-child { min-height: 70vh; }
 .duo { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
-.ico { width: 92px; height: 92px; }
-.ico * { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.ico .dot { fill: var(--photon); stroke: none; }
 .photo figcaption { padding: 10px var(--pad) 0; }
-.pair, .trio { grid-template-columns: minmax(0, 1fr); }
+.pair { grid-template-columns: minmax(0, 1fr); }
+/* Ausblick: die Bilder werden schwarz-weiß und etwas gedämpft, damit sie zu den Kacheln und zum Sternenhimmel passen */
+.future .photo img { filter: grayscale(1) contrast(1.1) brightness(0.8); }
+.future .photo img.left { object-position: 0 50%; }   /* im quadratischen Ausschnitt bleibt das ganze Laserdreieck sichtbar */
 .pair .photo { align-content: start; }
 .pair .photo img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; }
 @media (min-width: 700px) {
@@ -198,13 +198,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   .pair .photo .body { align-self: center; }
   .pair .photo img { aspect-ratio: 4 / 3; }
   .pair .photo figcaption { padding: 8px 14px 10px; }
-  .trio .tile { grid-template-columns: 92px minmax(0, 1fr); column-gap: 28px; align-content: start; }
-  .trio .tile .ico { grid-row: 1 / span 2; }
 }
 .end { padding-block: calc(var(--pad) * 1.6); }
 footer { padding-block: 8vh 16px; }
 footer details { border-top: 1px solid var(--line); padding-top: 14px; }
 footer summary { cursor: pointer; font-size: 14px; font-weight: 600; }
+footer h3 { margin-top: 18px; font-size: 14px; letter-spacing: 0; }
 footer ul { padding-left: 1.1em; display: grid; gap: 4px; margin: 12px 0 0; }
 footer p { margin-top: 12px; max-width: none; }
 
@@ -254,7 +253,7 @@ footer p { margin-top: 12px; max-width: none; }
     <h1>Wie beobachten wir eigentlich unser Universum?</h1>
     <p>Wem ist die Frage unter klarem Sternenhimmel noch nie gekommen: Was ist da draußen eigentlich noch alles? Sind wir alleine im Universum?</p>
     <p>Angetrieben von der Suche nach Antworten streben Menschen nach immer tieferen Erkenntnissen über unsere Welt und erfinden auf diesem Weg immer mächtigere und komplexere Maschinen, die für uns den Kosmos durchleuchten. Entdeckungen aus den unterschiedlichsten Bereichen – egal ob Halbleiterindustrie, Optik oder Quantenphysik – bündeln sich zu jenen Messinstrumenten, die uns diese überwältigenden Bilder von Galaxien, Gasnebeln und mittlerweile sogar Schwarzen Löchern liefern.</p>
-    <p>Doch selbst Amateurequipment ermöglicht heutzutage Aufnahmen, von denen Galileo Galilei nur zu träumen wagte. Die Entstehung einer solchen Aufnahme wollen wir uns genauer ansehen und begleiten dabei die Reise eines einzelnen Photons von der Galaxie Andromeda bis zu dem Sensor unserer Kamera, beginnend vor 2,5&nbsp;Millionen Jahren, als es den modernen Menschen noch längst nicht gab.</p>
+    <p>Doch selbst Amateurequipment ermöglicht heutzutage Aufnahmen, von denen Galileo Galilei nur zu träumen wagte. Anhand von Andromeda wollen wir uns die Entstehung einer solchen Aufnahme genauer ansehen und begleiten dabei die Reise eines einzelnen Photons von dieser Galaxie bis zum Sensor unserer Kamera, beginnend vor 2,5&nbsp;Millionen Jahren, als es den modernen Menschen noch längst nicht gab.</p>
     <p class="byline">Von <b>Han Seitz-Ly</b>, <b>Laurenz Metzner</b> und <b>Maximilian Lewald</b></p>
     <div class="m31space" id="m31space" aria-hidden="true"></div>
   </header>
@@ -266,30 +265,25 @@ footer p { margin-top: 12px; max-width: none; }
     <section class="sec" aria-label="Die Reise des Photons: 2,5 Millionen Jahre">
       <ol class="timeline">
         <li class="tile at" style="--f:0" data-d="2.367091e+22" data-o="32" data-tick="2.500.000 b.c.">
-          <h3>Unser Photon startet seine Reise</h3>
-          <p>Vor 2,5&nbsp;Millionen Jahren tritt unser Photon seine Reise an. Andere Photonen von Andromeda, die wir heute sehen, stammen auch aus dieser Zeit. Auf der Erde begann damals erst die Steinzeit. Da Abstände wie zu Andromeda so gigantisch groß sind, geben wir sie auch oft in Lichtjahren an. Ein Lichtjahr ist die Strecke, die Licht in einem Jahr zurücklegt.</p>
+          <h3>Unser Photon entspringt Andromeda</h3>
+          <p>Vor 2,5&nbsp;Millionen Jahren – auf der Erde beginnt gerade erst die Steinzeit – tritt unser Photon seine unvorstellbar lange Reise an. Es ist womöglich in einem der Milliarden Sterne Andromedas entstanden. Obwohl unsere Nachbargalaxie so weit entfernt ist, kann man sie von der Erde aus unter idealen Bedingungen als kleinen, verschwommenen Fleck am Nachthimmel erkennen. Damit gilt sie als das am weitesten entfernte Objekt, das wir Menschen mit bloßem Auge gerade noch sehen können.</p>
         </li>
         <li class="tile at" style="--f:0.27977" data-d="1.704842e+22" data-o="32" data-tick="1.800.000 b.c.">
           <h3>Aufbruch aus Afrika</h3>
-          <p>Spätestens zu diesem Zeitpunkt hatten frühe Menschen Afrika verlassen. Die ältesten Fossilien außerhalb Afrikas stammen aus Dmanisi im heutigen Georgien. Unser Photon hat 28&nbsp;% der Strecke zurückgelegt.</p>
+          <p>Unser Photon hat zu diesem Zeitpunkt gerade mal 28&nbsp;% der Strecke zurückgelegt und dabei nichts erlebt. Auf der Erde haben immerhin frühe Menschen Afrika verlassen. Das belegen die ältesten Fossilien außerhalb Afrikas: Sie stammen aus Dmanisi im heutigen Georgien.</p>
         </li>
         <li class="tile at" style="--f:0.59951" data-d="9.479858e+21" data-o="32" data-tick="1.000.000 b.c.">
           <h3>Vorfahren entdecken das Feuer</h3>
-          <p>Spuren in einer Höhle in Südafrika deuten darauf hin, dass sich Menschen vor 1&nbsp;Million Jahren das Feuer zu eigen machten. Unser Photon hat nun schon über die Hälfte der Strecke hinter sich.</p>
+          <p>Spuren in einer Höhle in Südafrika deuten darauf hin, dass sich Menschen vor 1&nbsp;Million Jahren das Feuer zu eigen machten. Unser Photon rast weiter durch den −270&nbsp;°C kalten Weltraum und hat immer noch 40&nbsp;% der Strecke vor sich.</p>
         </li>
         <li class="tile at" style="--f:0.87929" data-d="2.857368e+21" data-o="32" data-tick="300.000 b.c.">
-          <h3>Der Homo sapiens entsteht</h3>
-          <p>Funde in Afrika belegen die Existenz unserer eigenen Art, die ältesten stammen aus Marokko. Ob Menschen das Funkeln der Sterne damals auch schon so faszinierend wie wir heute fanden, darüber können wir nur spekulieren. Unser Photon hat immer noch 12&nbsp;% seines Weges vor sich.</p>
+          <h3>Der Homo sapiens entwickelt sich</h3>
+          <p>Das Photon hat mittlerweile nur noch 12&nbsp;% seines Weges vor sich. Der moderne Mensch beginnt sich gerade zu entwickeln: Das zeigen Funde unserer eigenen Art in Marokko. Ob Menschen damals das Funkeln der Sterne auch schon so faszinierend fanden wie wir heute, darüber können wir nur spekulieren.</p>
         </li>
         <li class="tile hang" id="nebra" data-ya="3625">
           <p class="kind">1.600 b.c.</p>
           <h3>Himmelsscheibe von Nebra</h3>
-          <p>Erst vor rund 3.600 Jahren – unser Photon hat jetzt schon über 99,8&nbsp;% seiner Strecke hinter sich – fangen wir an, den Himmel wirklich festzuhalten. Zum Beispiel mit der Himmelsscheibe von Nebra aus Deutschland: eine Bronzescheibe mit Sonne, Mond und Sternen aus Gold. Sie gilt als älteste bekannte konkrete Darstellung des Himmels.</p>
-        </li>
-        <li class="tile hang" data-ya="483">
-          <p class="kind">1543</p>
-          <h3>Nikolaus Kopernikus</h3>
-          <p>Kopernikus postulierte die Kreisbahn der Erde um die Sonne und stellte somit nicht mehr unseren Planeten in den Mittelpunkt, eine damals radikale Idee.</p>
+          <p>Obwohl unser Photon schon über 99,8&nbsp;% seiner Strecke hinter sich hat und die Erde in rund 3.600 Jahren erreichen wird, beginnen wir Menschen erst jetzt, den Himmel wirklich festzuhalten. Zum Beispiel mit der Himmelsscheibe von Nebra aus Deutschland, einer Bronzescheibe mit Sonne, Mond und Sternen aus Gold. Alle modernen Erfindungen, die für unsere Aufnahme notwendig sind, entstehen erst in den letzten 0,15&nbsp;% der Reise.</p>
         </li>
         <li class="tile hang" data-ya="417">
           <p class="kind">1609</p>
@@ -303,6 +297,11 @@ footer p { margin-top: 12px; max-width: none; }
           <p>Bis dahin war umstritten, ob Andromeda ein Nebel in unserer Milchstraße oder eine eigene Galaxie ist. Am damals größten Teleskop der Welt fotografierte Hubble diesen „Andromedanebel“ und fand darin einen Stern, dessen Helligkeit regelmäßig schwankt. Bei solchen Sternen verrät der Takt der Schwankung, wie hell sie wirklich leuchten. Aus dem Vergleich mit ihrer scheinbaren Helligkeit am Himmel ergibt sich die Entfernung.</p>
           <p>Hubbles Ergebnis: Andromeda liegt weit außerhalb der Milchstraße und ist eine eigene Galaxie. Das Universum war damit schlagartig viel größer als gedacht.</p>
         </li>
+        <li class="tile hang" id="voyager" data-ya="0.0027">
+          <p class="kind">2026</p>
+          <h3>Einen Tag vor dem Ziel</h3>
+          <p>Nur noch einen Lichttag entfernt ist das Photon der Erde jetzt so nah wie Voyager&nbsp;1. Nichts Menschengemachtes ist weiter von uns entfernt als diese Raumsonde: 25,9&nbsp;Milliarden Kilometer, für die sie ganze 49&nbsp;Jahre gebraucht hat. Unser Photon legt diese Strecke mit Lichtgeschwindigkeit in einem einzigen Tag zurück.</p>
+        </li>
       </ol>
     </section>
 
@@ -310,14 +309,14 @@ footer p { margin-top: 12px; max-width: none; }
       <div class="tile hang" data-ya="0.4">
         <p class="kind">2026</p>
         <h2 id="a2">Heute</h2>
-        <p>Die Entwicklung moderner Technologie nimmt nur einen winzigen Bruchteil des Zeitraums der gesamten Reise ein. Heutzutage ist Hardware breit verfügbar, mit der wir sogar unsere ganz eigenen Aufnahmen erstellen können. Equipment, das vor ein paar Jahrzehnten noch unvorstellbar gewesen wäre, wird gleich auch unser Photon einfangen.</p>
+        <p>Unser Photon steht jetzt ganz kurz vor seiner Ankunft. Die Entwicklung moderner Technologie in den letzten Jahrzehnten ermöglicht es inzwischen auch Amateuren, eigene Aufnahmen des Kosmos zu erstellen. Darunter sind auch wir: Mit unserem auf Andromeda gerichteten Equipment nehmen wir das Photon gleich in Empfang.</p>
       </div>
       <div class="gapv"></div>
 
       <div class="head arrive">
         <h2>Die Ankunft unseres Photons</h2>
         <p>Galaxien wie Andromeda, Nebel und auch andere Objekte tief im All – sogenannte Deep-Sky-Objekte (DSOs) – zeichnen sich im Allgemeinen durch eine Gemeinsamkeit aus: Sie erscheinen am Nachthimmel extrem lichtschwach.</p>
-        <p>Deshalb widmet sich unsere Aufnahme einem Ziel: so viele Photonen wie möglich zu sammeln. Dazu wählen wir für jedes einzelne Bild eine Belichtungszeit von einer Minute; Smartphones belichten zum Vergleich nur Bruchteile einer Sekunde.</p>
+        <p>Deshalb widmet sich unsere Aufnahme einem Ziel: so viele Photonen von Andromeda wie möglich zu sammeln. Dazu wählen wir für jedes einzelne Bild eine Belichtungszeit von einer Minute; Smartphones belichten zum Vergleich nur Bruchteile einer Sekunde.</p>
         <p>Was einfach klingt, braucht einen Aufbau, bei dem es auf viele Kleinigkeiten ankommt.</p>
         <p>Temperatur, Mondstand, Lichtverschmutzung, Luftfeuchtigkeit und Wolken, exakte Ausrichtung am Himmel, Wind, Fokussierung und vieles mehr tragen am Ende entscheidend zur Qualität des Ergebnisses bei.</p>
         <p>Doch in dieser Nacht scheint alles zu passen und wir bereiten unser Setup auf unser Photon vor.</p>
@@ -515,35 +514,38 @@ footer p { margin-top: 12px; max-width: none; }
     <div class="head">
       <h2>Was bringt die Zukunft?</h2>
     </div>
-    <div class="duo trio">
-      <div class="tile">
-        <svg class="ico" viewBox="0 0 120 120" aria-hidden="true">
-          <path d="M22 44 Q54 92 100 50"/><path d="M22 44 L100 50"/>
-          <path d="M57 73 L70 28 M36 51 L70 28 M88 55 L70 28"/>
-          <path d="M57 73 L57 100 M40 100 L74 100"/>
-          <circle class="dot" cx="70" cy="28" r="5"/>
-        </svg>
+    <div class="duo pair future">
+    <div class="tile media photo">
+      <figure>
+        <img src="frames/ska.webp" loading="lazy" width="1200" height="900" alt="Eine große weiße Parabolantenne des SKA in der Karoo-Halbwüste Südafrikas, dahinter in langer Reihe die Antennen von MeerKAT">
+        <figcaption class="cap">Bild: SKAO · <a href="https://creativecommons.org/licenses/by/3.0/deed.de" target="_blank" rel="noopener">CC BY 3.0</a> · Ausschnitt, bearbeitet</figcaption>
+      </figure>
+      <div class="body">
         <h3>Square Kilometre Array</h3>
         <p>Seit Ende 2022 entstehen in Südafrika 133&nbsp;Parabolantennen, die mit 64 bereits vorhandenen ein Feld aus 197 bilden, und in Australien über 130.000 kleine Antennen. Zusammengeschaltet bilden sie die zwei größten Radioteleskope der Welt. Sie sollen unter anderem Radiosignale aus der Zeit aufspüren, in der die ersten Sterne und Galaxien entstanden. Der wissenschaftliche Betrieb beginnt in den kommenden Jahren schrittweise.</p>
       </div>
-      <div class="tile">
-        <svg class="ico" viewBox="0 0 120 120" aria-hidden="true">
-          <path d="M60 18 L16 94 L104 94 Z"/>
-          <path d="M40 66 q5 -8 10 0 t10 0 t10 0 t10 0"/>
-          <circle class="dot" cx="60" cy="18" r="5"/><circle class="dot" cx="16" cy="94" r="5"/><circle class="dot" cx="104" cy="94" r="5"/>
-        </svg>
+    </div>
+    <div class="tile media photo">
+      <figure>
+        <img class="left" src="frames/lisa.webp" loading="lazy" width="1200" height="900" alt="Künstlerische Darstellung: ein Dreieck aus Laserstrahlen im All, daneben zwei verschmelzende Schwarze Löcher, die die Raumzeit wie ein Gitternetz verbiegen">
+        <figcaption class="cap">Bild: ESA · <a href="https://creativecommons.org/licenses/by-sa/3.0/igo/deed.de" target="_blank" rel="noopener">CC BY-SA 3.0 IGO</a> · Ausschnitt, bearbeitet</figcaption>
+      </figure>
+      <div class="body">
         <h3>LISA</h3>
         <p>Ab etwa 2035 fliegen drei Sonden in einem Dreieck mit 2,5&nbsp;Millionen Kilometern Seitenlänge hinter der Erde her. Laser messen Änderungen ihrer Abstände auf wenige Milliardstel Millimeter genau und weisen so Gravitationswellen nach, etwa von verschmelzenden Schwarzen Löchern. Wie LIGO oder Virgo auf der Erde beobachtet LISA ganz ohne Licht, erfasst aber Gravitationswellen, die von der Erde aus nicht messbar sind.</p>
       </div>
-      <div class="tile">
-        <svg class="ico" viewBox="0 0 120 120" aria-hidden="true">
-          <circle cx="60" cy="60" r="46"/><ellipse cx="60" cy="60" rx="20" ry="46"/><ellipse cx="60" cy="60" rx="46" ry="15"/>
-          <path d="M33 40 L84 36 L92 70 L52 92 L24 72 Z M33 40 L92 70 M84 36 L52 92 M24 72 L84 36"/>
-          <circle class="dot" cx="33" cy="40" r="4"/><circle class="dot" cx="84" cy="36" r="4"/><circle class="dot" cx="92" cy="70" r="4"/><circle class="dot" cx="52" cy="92" r="4"/><circle class="dot" cx="24" cy="72" r="4"/>
-        </svg>
+    </div>
+    <div class="tile media photo">
+      <figure>
+        <img src="frames/eht.webp" loading="lazy" width="1200" height="900" alt="Die Milchstraße über den Antennen des Radioteleskops ALMA in der Atacama-Wüste, eine der Stationen des Event Horizon Telescope">
+        <figcaption class="cap">Bild: Y.&nbsp;Beletsky (LCO)/ESO · <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a> · Ausschnitt, bearbeitet</figcaption>
+      </figure>
+      <div class="body">
         <h3>Event Horizon Telescope</h3>
         <p>Das Netz aus Radioteleskopen, dem das Bild von M87* gelang, wird ausgebaut: mehr Standorte und kürzere Wellenlängen sollen die Bilder um die Hälfte schärfer machen und aus Standbildern Filme Schwarzer Löcher. Vorgeschlagen ist außerdem ein Radioteleskop im All, das frühestens 2031 starten und den feinen Lichtring direkt am Schwarzen Loch zeigen soll.</p>
       </div>
+    </div>
+    </div>
     </div>
 
     <div class="head">
@@ -555,26 +557,46 @@ footer p { margin-top: 12px; max-width: none; }
   <footer>
     <details>
       <summary>Quellen und Bildnachweise</summary>
+      <h3>Quellen</h3>
       <ul class="cap">
         <li><a href="https://en.wikipedia.org/wiki/Andromeda_Galaxy" target="_blank" rel="noopener">Andromeda-Galaxie (Wikipedia)</a></li>
         <li><a href="https://www.britannica.com/place/Dmanisi" target="_blank" rel="noopener">Frühe Menschen in Dmanisi, Georgien (Britannica)</a></li>
         <li><a href="https://www.nature.com/articles/nature.2012.10372" target="_blank" rel="noopener">Älteste Spur von Feuernutzung, Wonderwerk-Höhle (Nature)</a></li>
         <li><a href="https://www.mpg.de/11322481/oldest-homo-sapiens-fossils-at-jebel-irhoud-morocco" target="_blank" rel="noopener">Älteste Homo-sapiens-Fossilien, Jebel Irhoud (Max-Planck-Gesellschaft)</a></li>
         <li><a href="https://en.wikipedia.org/wiki/Nebra_disk" target="_blank" rel="noopener">Himmelsscheibe von Nebra (Wikipedia)</a></li>
+        <li><a href="https://plato.stanford.edu/entries/copernicus/" target="_blank" rel="noopener">Nikolaus Kopernikus (Stanford Encyclopedia of Philosophy)</a></li>
         <li><a href="https://www.loc.gov/collections/finding-our-place-in-the-cosmos-with-carl-sagan/articles-and-essays/modeling-the-cosmos/galileo-and-the-telescope/" target="_blank" rel="noopener">Galileo und das Fernrohr (Library of Congress)</a></li>
+        <li><a href="https://en.wikipedia.org/wiki/Galileo_affair" target="_blank" rel="noopener">Der Fall Galilei (Wikipedia)</a></li>
         <li><a href="https://carnegiescience.edu/about/history/archives/plate-archives/m31var" target="_blank" rel="noopener">Hubbles Fotoplatte von 1923 (Carnegie Science)</a></li>
+        <li><a href="https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/" target="_blank" rel="noopener">Voyager 1 einen Lichttag von der Erde entfernt (NASA)</a></li>
         <li><a href="https://science.nasa.gov/mission/hubble/science/universe-uncovered/hubble-deep-fields/" target="_blank" rel="noopener">Hubble Deep Fields (NASA)</a></li>
-        <li><a href="https://science.nasa.gov/missions/webb/nasa-webb-pushes-boundaries-of-observable-universe-closer-to-big-bang" target="_blank" rel="noopener">James Webb: fernste Galaxie (NASA)</a></li>
         <li><a href="https://www.nsf.gov/news/astronomers-capture-first-image-black-hole" target="_blank" rel="noopener">Event Horizon Telescope (NSF)</a></li>
+        <li><a href="https://esawebb.org/images/weic2403b/" target="_blank" rel="noopener">Galaxie IC 5332 (ESA/Webb)</a></li>
+        <li><a href="https://science.nasa.gov/mission/hubble/overview/about-hubble/" target="_blank" rel="noopener">Hubble: Start 1990, Bahn über der Atmosphäre (NASA)</a></li>
+        <li><a href="https://science.nasa.gov/mission/hubble/observatory/design/optics/" target="_blank" rel="noopener">Hubble: Optik und 2,4-m-Spiegel (NASA)</a></li>
+        <li><a href="https://science.nasa.gov/asset/webb/webbs-diffraction-spikes/" target="_blank" rel="noopener">Beugungsstrahlen bei Hubble und Webb (NASA)</a></li>
+        <li><a href="https://science.nasa.gov/mission/webb/webbs-mirrors/" target="_blank" rel="noopener">James Webb: 18 vergoldete Spiegelsegmente (NASA)</a></li>
+        <li><a href="https://science.nasa.gov/mission/webb/orbit/" target="_blank" rel="noopener">James Webb: Bahn 1,5 Millionen km von der Erde (NASA)</a></li>
+        <li><a href="https://science.nasa.gov/missions/webb/nasa-webb-pushes-boundaries-of-observable-universe-closer-to-big-bang" target="_blank" rel="noopener">James Webb: fernste Galaxie (NASA)</a></li>
+        <li><a href="https://www.eso.org/public/teles-instr/paranal-observatory/vlt/" target="_blank" rel="noopener">Very Large Telescope (ESO)</a></li>
+        <li><a href="https://www.eso.org/public/teles-instr/paranal-observatory/" target="_blank" rel="noopener">Paranal-Observatorium in der Atacama-Wüste (ESO)</a></li>
+        <li><a href="https://www.eso.org/public/teles-instr/technology/adaptive_optics/" target="_blank" rel="noopener">Adaptive Optik mit verformbaren Spiegeln (ESO)</a></li>
         <li><a href="https://elt.eso.org/about/facts" target="_blank" rel="noopener">Extremely Large Telescope (ESO)</a></li>
-        <li><a href="https://www.esa.int/Science_Exploration/Space_Science/LISA/LISA_factsheet" target="_blank" rel="noopener">LISA (ESA)</a></li>
-        <li><a href="https://www.esa.int/Science_Exploration/Space_Science/LISA/Construction_of_ESA_s_ambitious_LISA_mission_begins" target="_blank" rel="noopener">Baubeginn von LISA (ESA)</a></li>
         <li><a href="https://www.skao.int/en/647/timeline-science" target="_blank" rel="noopener">Square Kilometre Array, Zeitplan (SKAO)</a></li>
         <li><a href="https://www.space.com/square-kilometre-array-observatory-skao" target="_blank" rel="noopener">Square Kilometre Array, Überblick (Space.com)</a></li>
+        <li><a href="https://www.esa.int/Science_Exploration/Space_Science/LISA/LISA_factsheet" target="_blank" rel="noopener">LISA (ESA)</a></li>
+        <li><a href="https://www.esa.int/Science_Exploration/Space_Science/LISA/Construction_of_ESA_s_ambitious_LISA_mission_begins" target="_blank" rel="noopener">Baubeginn von LISA (ESA)</a></li>
         <li><a href="https://eventhorizontelescope.org/blog/eht-makes-highest-resolution-black-hole-detections-earth" target="_blank" rel="noopener">Schärfere Beobachtungen und Ausbau des Event Horizon Telescope (EHT)</a></li>
         <li><a href="https://arxiv.org/html/2608.00890" target="_blank" rel="noopener">Black Hole Explorer, Stand 2026 (arXiv)</a></li>
+      </ul>
+      <h3>Bildnachweise</h3>
+      <ul class="cap">
+        <li>Andromeda-Galaxie (M31): ©&nbsp;2024 Maximilian Lewald</li>
+        <li><a href="https://esahubble.org/images/heic1214a/" target="_blank" rel="noopener">Hubble eXtreme Deep Field (NASA, ESA, G. Illingworth, D. Magee, P. Oesch, R. Bouwens und das HUDF09-Team)</a></li>
         <li><a href="https://github.com/openstax/osbooks-astronomy" target="_blank" rel="noopener">OpenStax Astronomy 2e (Quelle der Bilder von M87* und IC 5332)</a></li>
-        <li><a href="https://en.wikipedia.org/wiki/Galileo_affair" target="_blank" rel="noopener">Der Fall Galilei (Wikipedia)</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:SKA-Mid_dish_with_MeerKAT_telescope_dishes_in_background.jpg" target="_blank" rel="noopener">SKA-Mid-Antenne vor MeerKAT, September 2025 (SKAO, CC BY 3.0)</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:LISA-inspired_artwork_ESA25446000.png" target="_blank" rel="noopener">LISA, künstlerische Darstellung (ESA, CC BY-SA 3.0 IGO)</a></li>
+        <li><a href="https://www.eso.org/public/images/uhd_yuri_alma_ant_cc/" target="_blank" rel="noopener">Die Milchstraße über ALMA (Y. Beletsky (LCO)/ESO, CC BY 4.0)</a></li>
       </ul>
     </details>
   </footer>
