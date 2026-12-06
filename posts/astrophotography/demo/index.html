@@ -49,6 +49,14 @@ h2 { font-size: clamp(1.8rem, 6.2vw, 2.6rem); line-height: 1.08; letter-spacing:
 h3 { font-size: 1.32rem; line-height: 1.18; letter-spacing: -0.02em; }
 p { max-width: 34em; }
 .cap { font-size: 12px; line-height: 1.4; letter-spacing: 0; }
+/* Kacheln des Zeitstrahls mit Bild: schmal steht das Bild zwischen Überschrift und Text, breit rechts neben dem Text */
+.shot { display: grid; gap: 6px; order: 1; }
+.pic > .txt { display: contents; }
+.pic > .txt > p:not(.kind) { order: 2; }
+@media (min-width: 900px) {
+  .pic { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: var(--pad); align-items: center; }
+  .pic > .txt { display: grid; gap: 12px; }
+}
 .n { display: inline-grid; place-items: center; width: 1.55em; height: 1.55em; margin-right: 0.5em; border-radius: 50%; background: var(--tile-2); font-size: 0.72em; vertical-align: 0.12em; }
 a { color: var(--ink); text-underline-offset: 3px; }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--photon); outline-offset: 3px; border-radius: 6px; }
@@ -268,39 +276,57 @@ footer p { margin-top: 12px; max-width: none; }
           <h3>Unser Photon entspringt Andromeda</h3>
           <p>Vor 2,5&nbsp;Millionen Jahren – auf der Erde beginnt gerade erst die Steinzeit – tritt unser Photon seine unvorstellbar lange Reise an. Es ist womöglich in einem der Milliarden Sterne Andromedas entstanden. Obwohl unsere Nachbargalaxie so weit entfernt ist, kann man sie von der Erde aus unter idealen Bedingungen als kleinen, verschwommenen Fleck am Nachthimmel erkennen. Damit gilt sie als das am weitesten entfernte Objekt, das wir Menschen mit bloßem Auge gerade noch sehen können.</p>
         </li>
-        <li class="tile at" style="--f:0.27977" data-d="1.704842e+22" data-o="32" data-tick="1.800.000 b.c.">
-          <h3>Aufbruch aus Afrika</h3>
-          <p>Unser Photon hat zu diesem Zeitpunkt gerade mal 28&nbsp;% der Strecke zurückgelegt und fliegt weiter durch den luftleeren Raum. Auf der Erde ist schon etwas mehr passiert: Immerhin haben sich frühe Menschen weiter auf ihrem Planeten ausgebreitet. Das belegen die ältesten Fossilien außerhalb Afrikas: Sie stammen aus Dmanisi im heutigen Georgien.</p>
+        <li class="tile at pic" style="--f:0.27977" data-d="1.704842e+22" data-o="32" data-tick="1.800.000 b.c.">
+          <div class="txt">
+            <h3>Aufbruch aus Afrika</h3>
+            <p>Unser Photon hat zu diesem Zeitpunkt gerade mal 28&nbsp;% der Strecke zurückgelegt und fliegt weiter durch den luftleeren Raum. Auf der Erde ist schon etwas mehr passiert: Immerhin haben sich frühe Menschen weiter auf ihrem Planeten ausgebreitet. Das belegen die ältesten Fossilien außerhalb Afrikas: Sie stammen aus Dmanisi im heutigen Georgien.</p>
+          </div>
+          <figure class="shot"><img class="inset" src="frames/t_dmanisi.webp" loading="lazy" width="1280" height="960" alt="Heller fossiler Schädel mit Unterkiefer in einer Museumsvitrine, von vorn gesehen"><figcaption class="cap">Fossiler Schädel aus Dmanisi, Georgien · Bild: Kober · <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de" target="_blank" rel="noopener">CC0</a> · Ausschnitt</figcaption></figure>
         </li>
-        <li class="tile at" style="--f:0.59951" data-d="9.479858e+21" data-o="32" data-tick="1.000.000 b.c.">
-          <h3>Vorfahren entdecken das Feuer</h3>
-          <p>Spuren in einer Höhle in Südafrika deuten darauf hin, dass sich Menschen vor 1&nbsp;Million Jahren das Feuer zu eigen machten. Unser Photon rast weiter durch den −270&nbsp;°C kalten Weltraum und hat immer noch 40&nbsp;% der Strecke vor sich.</p>
+        <li class="tile at pic" style="--f:0.59951" data-d="9.479858e+21" data-o="32" data-tick="1.000.000 b.c.">
+          <div class="txt">
+            <h3>Vorfahren entdecken das Feuer</h3>
+            <p>Spuren in einer Höhle in Südafrika deuten darauf hin, dass sich Menschen spätestens vor 1&nbsp;Million Jahren das Feuer zu eigen machten. Unser Photon rast weiter durch den −270&nbsp;°C kalten Weltraum und hat immer noch 40&nbsp;% der Strecke vor sich.</p>
+          </div>
+          <figure class="shot"><img class="inset" src="frames/t_feuer.webp" loading="lazy" width="700" height="525" alt="Farbiges Wandbild: Frühmenschen tragen Äste zu einem Feuer, das am Eingang einer Höhle brennt, im Hintergrund grüne Hügel"><figcaption class="cap">Frühe Feuernutzung in einer Höhle · Wandbild im Museum von Zhoukoudian, China · Bild: Diego Tirira · <a href="https://creativecommons.org/licenses/by-sa/2.0/deed.de" target="_blank" rel="noopener">CC BY-SA 2.0</a> · Ausschnitt</figcaption></figure>
         </li>
         <li class="tile at" style="--f:0.87929" data-d="2.857368e+21" data-o="32" data-tick="300.000 b.c.">
           <h3>Der Homo sapiens entwickelt sich</h3>
           <p>Das Photon hat mittlerweile nur noch 12&nbsp;% seines Weges vor sich. Der moderne Mensch beginnt sich gerade zu entwickeln: Das zeigen Funde unserer eigenen Art in Marokko. Ob Menschen damals das Funkeln der Sterne auch schon so faszinierend fanden wie wir heute, darüber können wir nur spekulieren.</p>
         </li>
-        <li class="tile hang" id="nebra" data-ya="3625">
-          <p class="kind">1.600 b.c.</p>
-          <h3>Himmelsscheibe von Nebra</h3>
-          <p>Obwohl unser Photon jetzt schon über 99,8&nbsp;% seiner Strecke hinter sich hat und die Erde in rund 3.600 Jahren erreichen wird, beginnen wir Menschen erst hier, den Himmel wirklich festzuhalten. Zum Beispiel mit der Himmelsscheibe von Nebra aus Deutschland, einer Bronzescheibe mit Sonne, Mond und Sternen aus Gold. Alle Erfindungen, die für unsere moderne Aufnahme notwendig sind, entstehen erst in den letzten 0,15&nbsp;% der Reise.</p>
+        <li class="tile hang pic" id="nebra" data-ya="3625">
+          <div class="txt">
+            <p class="kind">1.600 b.c.</p>
+            <h3>Himmelsscheibe von Nebra</h3>
+            <p>Obwohl unser Photon jetzt schon über 99,8&nbsp;% seiner Strecke hinter sich hat und die Erde in rund 3.600 Jahren erreichen wird, beginnen wir Menschen erst hier, den Himmel wirklich festzuhalten. Zum Beispiel mit der Himmelsscheibe von Nebra aus Deutschland, einer Bronzescheibe mit Sonne, Mond und Sternen aus Gold. Alle Erfindungen, die für unsere moderne Aufnahme notwendig sind, entstehen erst in den letzten 0,15&nbsp;% der Reise.</p>
+          </div>
+          <figure class="shot"><img class="inset" src="frames/t_nebra.webp" loading="lazy" width="1280" height="960" alt="Runde, grün angelaufene Bronzescheibe mit goldener Sonne, Mondsichel, Sternen und Bögen vor schwarzem Hintergrund"><figcaption class="cap">Die Himmelsscheibe von Nebra · Bild: Dbachmann · <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de" target="_blank" rel="noopener">CC BY-SA 3.0</a> · Hintergrund erweitert</figcaption></figure>
         </li>
-        <li class="tile hang" data-ya="417">
-          <p class="kind">1609</p>
-          <h3>Galileo Galilei</h3>
-          <p>Galileo richtete als einer der Ersten ein Fernrohr auf den Himmel und entdeckte dabei Berge auf dem Mond und Anfang 1610 vier Monde, die den Jupiter umkreisen.</p>
-          <p>Für ihn war das ein Beleg dafür, dass Kopernikus recht hatte: Nicht alles dreht sich um die Erde, sie selbst bewegt sich um die Sonne. Dass er öffentlich dafür eintrat, brachte ihm 1633 lebenslangen Hausarrest ein.</p>
+        <li class="tile hang pic" data-ya="417">
+          <div class="txt">
+            <p class="kind">1609</p>
+            <h3>Galileo Galilei</h3>
+            <p>Galileo richtete als einer der Ersten ein Fernrohr auf den Himmel und entdeckte dabei Berge auf dem Mond und Anfang 1610 vier Monde, die den Jupiter umkreisen.</p>
+            <p>Für ihn war das ein Beleg dafür, dass Kopernikus recht hatte: Nicht alles dreht sich um die Erde, sie selbst bewegt sich um die Sonne. Dass er öffentlich dafür eintrat, brachte ihm 1633 lebenslangen Hausarrest ein.</p>
+          </div>
+          <figure class="shot"><img class="inset" src="frames/t_galileo.webp" loading="lazy" width="1280" height="960" alt="Gemälde: Galileo steht in einer Säulenhalle vor dem Dogen von Venedig und weiteren Männern und zeigt auf sein Fernrohr, im Hintergrund die Stadt bei Nacht"><figcaption class="cap">Galileo Galilei demonstriert sein Fernrohr · Gemälde von H.-J.&nbsp;Detouche · gemeinfrei · Ausschnitt</figcaption></figure>
         </li>
-        <li class="tile hang" data-ya="103">
-          <p class="kind">1923</p>
-          <h3>Edwin Hubble</h3>
-          <p>Bis dahin war umstritten, ob Andromeda ein Nebel in unserer Milchstraße oder eine eigene Galaxie ist. Am damals größten Teleskop der Welt fotografierte Hubble diesen „Andromedanebel“ und fand darin einen Stern, dessen Helligkeit regelmäßig schwankt. Bei solchen Sternen verrät der Takt der Schwankung, wie hell sie wirklich leuchten. Aus dem Vergleich mit ihrer scheinbaren Helligkeit am Himmel ergibt sich die Entfernung.</p>
-          <p>Hubbles Ergebnis: Andromeda liegt weit außerhalb der Milchstraße und ist eine eigene Galaxie. Das Universum war damit schlagartig viel größer als gedacht.</p>
+        <li class="tile hang pic" data-ya="103">
+          <div class="txt">
+            <p class="kind">1923</p>
+            <h3>Edwin Hubble</h3>
+            <p>Bis dahin war umstritten, ob Andromeda ein Nebel in unserer Milchstraße oder eine eigene Galaxie ist. Am damals größten Teleskop der Welt fotografierte Hubble diesen „Andromedanebel“ und fand darin einen Stern, dessen Helligkeit regelmäßig schwankt. Bei solchen Sternen verrät der Takt der Schwankung, wie hell sie wirklich leuchten. Aus dem Vergleich mit ihrer scheinbaren Helligkeit am Himmel ergibt sich die Entfernung.</p>
+            <p>Hubbles Ergebnis: Andromeda liegt weit außerhalb der Milchstraße und ist eine eigene Galaxie. Das Universum war damit schlagartig viel größer als gedacht.</p>
+          </div>
+          <figure class="shot"><img class="inset" src="frames/t_hubble.webp" loading="lazy" width="1280" height="960" alt="Collage: links die Andromeda-Galaxie, rechts unten Hubbles Glasplatte von 1923 mit der handschriftlichen Notiz VAR!, rechts oben ein Sternfeld, aufgenommen vom Hubble-Teleskop"><figcaption class="cap">Hubbles Fotoplatte mit der Notiz „VAR!“ · Bild: NASA, ESA, Z.&nbsp;Levay (STScI) und Hubble Heritage Team (STScI/AURA) · <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a> · Ausschnitt</figcaption></figure>
         </li>
-        <li class="tile hang" id="voyager" data-ya="0.0027">
-          <p class="kind">2026</p>
-          <h3>Einen Tag vor dem Ziel</h3>
-          <p>Nur noch einen Lichttag entfernt ist das Photon der Erde jetzt so nah wie Voyager&nbsp;1. Nichts Menschengemachtes ist weiter von uns entfernt als diese Raumsonde: 25,9&nbsp;Milliarden Kilometer, für die sie ganze 49&nbsp;Jahre gebraucht hat. Unser Photon legt diese Strecke mit Lichtgeschwindigkeit in einem einzigen Tag zurück.</p>
+        <li class="tile hang pic" id="voyager" data-ya="0.0027">
+          <div class="txt">
+            <p class="kind">2026</p>
+            <h3>Einen Tag vor dem Ziel</h3>
+            <p>Nur noch einen Lichttag entfernt ist das Photon der Erde jetzt so nah wie Voyager&nbsp;1. Nichts Menschengemachtes ist weiter von uns entfernt als diese Raumsonde: 25,9&nbsp;Milliarden Kilometer, für die sie ganze 49&nbsp;Jahre gebraucht hat. Unser Photon legt diese Strecke mit Lichtgeschwindigkeit in einem einzigen Tag zurück.</p>
+          </div>
+          <figure class="shot"><img class="inset" src="frames/t_voyager.webp" loading="lazy" width="800" height="600" alt="Die Raumsonde Voyager vor schwarzem Hintergrund: große weiße Antennenschüssel, darunter der Gerätekörper, seitlich zwei Ausleger mit Instrumenten"><figcaption class="cap">Raumsonde Voyager · Bild: NASA/JPL-Caltech · Ausschnitt</figcaption></figure>
         </li>
       </ol>
     </section>
@@ -592,6 +618,12 @@ footer p { margin-top: 12px; max-width: none; }
       <h3>Bildnachweise</h3>
       <ul class="cap">
         <li>Andromeda-Galaxie (M31): ©&nbsp;2024 Maximilian Lewald</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Dmanisi_hominin_skull_D4500_and_mandible_D2600._National_Museum_of_Georgia.jpg" target="_blank" rel="noopener">Schädel D4500 aus Dmanisi im Georgischen Nationalmuseum (Kober, CC0)</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Zhoukoudian_mural_fire.jpg" target="_blank" rel="noopener">Frühmenschen am Feuer, Wandbild im Museum von Zhoukoudian (Diego Tirira, CC BY-SA 2.0)</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Nebra_Scheibe.jpg" target="_blank" rel="noopener">Himmelsscheibe von Nebra (Dbachmann, CC BY-SA 3.0)</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Galileo_Donato.jpg" target="_blank" rel="noopener">Galileo zeigt dem Dogen Leonardo Donato sein Fernrohr, Gemälde von H.-J. Detouche (gemeinfrei)</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Snapshots_of_the_star_that_changed_the_Universe_(opo1115d).jpg" target="_blank" rel="noopener">Hubbles Fotoplatte und der Stern V1 in Andromeda (NASA, ESA, Z. Levay (STScI) und Hubble Heritage Team (STScI/AURA), CC BY 4.0)</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Voyager.jpg" target="_blank" rel="noopener">Raumsonde Voyager (NASA/JPL-Caltech)</a></li>
         <li><a href="https://esahubble.org/images/heic1214a/" target="_blank" rel="noopener">Hubble eXtreme Deep Field (NASA, ESA, G. Illingworth, D. Magee, P. Oesch, R. Bouwens und das HUDF09-Team)</a></li>
         <li><a href="https://github.com/openstax/osbooks-astronomy" target="_blank" rel="noopener">OpenStax Astronomy 2e (Quelle der Bilder von M87* und IC 5332)</a></li>
         <li><a href="https://commons.wikimedia.org/wiki/File:SKA-Mid_dish_with_MeerKAT_telescope_dishes_in_background.jpg" target="_blank" rel="noopener">SKA-Mid-Antenne vor MeerKAT, September 2025 (SKAO, CC BY 3.0)</a></li>
