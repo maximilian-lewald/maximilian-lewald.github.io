@@ -188,6 +188,15 @@ a {
   50%, 100% { opacity: 0; }
 }
 
+.bio {
+  max-width: 600px;
+  margin: 0 auto 24px;
+  color: var(--text-dim);
+  font-size: 14.5px;
+  line-height: 1.65;
+  text-wrap: balance;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
